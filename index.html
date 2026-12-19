@@ -1037,19 +1037,6 @@ if (sortMode === 'category') {
       return;
     }
 
-    if (sortMode === 'category') {
-      const grouped = {};
-      filtered.forEach(r => {
-        if (!grouped[r.category]) grouped[r.category] = [];
-        grouped[r.category].push(r);
-      });
-      feed.innerHTML = Object.keys(grouped).sort().map(cat => `
-        <div class="section-header">
-          <h2>${cat}</h2>
-          <span class="section-count">${grouped[cat].length}</span>
-        </div>
-        <div class="card-grid">${grouped[cat].map(renderCard).join('')}</div>
-      `).join('');
     } else {
       const sorted = [...filtered];
       if (sortMode === 'mostCooked') sorted.sort((a, b) => b.timesMade - a.timesMade);
