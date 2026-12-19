@@ -529,6 +529,7 @@
         <span>Shared kitchen &amp; meal planner</span>
       </div>
       <div class="action-group">
+        <select id="viewerSelect" class="btn" onchange="setViewer(this.value)" title="Who is browsing?"></select>
         <button class="btn primary" onclick="openFormModal()">+ Add Recipe</button>
         <button class="btn" onclick="dealRandomRecipe(false)">Roulette</button>
         <button class="btn" onclick="dealRandomRecipe(true)">Pick a Banger</button>
@@ -666,29 +667,56 @@
   let selectedPantry = JSON.parse(localStorage.getItem('pantryList') || '[]');
   let nextUp = JSON.parse(localStorage.getItem('nextUpRecipes') || '[]');
   let checkedShopping = JSON.parse(localStorage.getItem('checkedShopping') || '[]');
- let hiddenMap = JSON.parse(localStorage.getItem('hiddenRecipesByUser') || '{}');
+let currentViewer = localStorage.getItem('currentViewer') || 'Paul';
+let hiddenMap = JSON.parse(localStorage.getItem('hiddenRecipesByUser') || '{}');
+let savedMap = JSON.parse(localStorage.getItem('savedRecipesByUser') || '{}');
 let showHidden = false;
 
 function currentHideUser() {
-  return activeOwner === 'All' ? 'Paul' : activeOwner;
+  return currentViewer;
 }
 
-function getHiddenIds(user = currentHideUser()) {
+function setViewer(person) {
+  currentViewer = person;
+  localStorage.setItem('currentViewer', person);
+  render();
+  if (currentDetailId) renderDetailContent(db.find(x => x.id === currentDetailId));
+}
+
+function getHiddenIds(user = currentViewer) {
   return hiddenMap[user] || [];
 }
 
-function isHiddenForUser(id, user = currentHideUser()) {
+function isHiddenForUser(id, user = currentViewer) {
   return getHiddenIds(user).includes(String(id));
 }
 
 function toggleHideRecipe(id) {
-  const user = currentHideUser();
   const s = String(id);
-  if (!hiddenMap[user]) hiddenMap[user] = [];
-  const i = hiddenMap[user].indexOf(s);
-  if (i > -1) hiddenMap[user].splice(i, 1);
-  else hiddenMap[user].push(s);
+  if (!hiddenMap[currentViewer]) hiddenMap[currentViewer] = [];
+  const i = hiddenMap[currentViewer].indexOf(s);
+  if (i > -1) hiddenMap[currentViewer].splice(i, 1);
+  else hiddenMap[currentViewer].push(s);
   localStorage.setItem('hiddenRecipesByUser', JSON.stringify(hiddenMap));
+  render();
+  if (currentDetailId === s) renderDetailContent(db.find(x => x.id === s));
+}
+
+function getSavedIds(user = currentViewer) {
+  return savedMap[user] || [];
+}
+
+function isSavedByUser(id, user = currentViewer) {
+  return getSavedIds(user).includes(String(id));
+}
+
+function toggleSaveRecipe(id) {
+  const s = String(id);
+  if (!savedMap[currentViewer]) savedMap[currentViewer] = [];
+  const i = savedMap[currentViewer].indexOf(s);
+  if (i > -1) savedMap[currentViewer].splice(i, 1);
+  else savedMap[currentViewer].push(s);
+  localStorage.setItem('savedRecipesByUser', JSON.stringify(savedMap));
   render();
   if (currentDetailId === s) renderDetailContent(db.find(x => x.id === s));
 }
@@ -739,6 +767,9 @@ function jumpToCategory(slug) {
     generatePantryChips();
     document.getElementById('f-owner').innerHTML =
       FAMILY_MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
+    const vs = document.getElementById('viewerSelect');
+vs.innerHTML = FAMILY_MEMBERS.map(m => `<option value="${m}">Viewing: ${m}</option>`).join('');
+vs.value = currentViewer;
   }
 
   function renderFamilyBar() {
@@ -895,8 +926,11 @@ function jumpToCategory(slug) {
     const twentyOneDaysAgo = new Date(Date.now() - 21 * 86400000).toISOString().split('T')[0];
     return db.filter(r => {
       if (!showHidden && isHiddenForUser(r.id)) return false;
-      if (activeOwner !== 'All' && r.owner.toLowerCase() !== activeOwner.toLowerCase()) return false;
-      const mq = !q ||
+if (activeOwner !== 'All') {
+  const isOwner = r.owner.toLowerCase() === activeOwner.toLowerCase();
+  const isSaved = isSavedByUser(r.id, activeOwner);
+  if (!isOwner && !isSaved) return false;
+}      const mq = !q ||
         r.name.toLowerCase().includes(q) ||
         r.ingredients.some(i => i.toLowerCase().includes(q)) ||
         r.notes.toLowerCase().includes(q) ||
@@ -1098,7 +1132,7 @@ if (sortMode === 'category') {
         <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? 'In Meal Plan' : '+ Meal Plan'}</button>
         <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
 <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide for ${currentHideUser()}`}</button>      </div>
-
+${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${isSavedByUser(r.id) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id) ? `Saved to ${currentViewer}'s` : `+ Save to ${currentViewer}'s`}</button>` : ''}
       <!-- Per-Person Family Ratings -->
       <div class="ratings-panel">
         ${FAMILY_MEMBERS.map(person => {
