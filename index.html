@@ -799,7 +799,7 @@
               timesMade: parseInt(c[8], 10) || 0,
               notes: c[9] || '',
               owner: (c[10] && c[10].trim()) ? c[10].trim() : 'Paul',
-              tags: c[11] ? c[11].split('|').map(x => x.trim()).filter(Boolean) : [],
+              tags: c[11] ? c[11].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
               prepTime: c[12] || '',
               servings: c[13] || ''
             });
@@ -825,7 +825,8 @@
         r.notes.toLowerCase().includes(q) ||
         r.tags.some(t => t.toLowerCase().includes(q));
       const mp = selectedPantry.every(p => r.ingredients.some(i => i.toLowerCase().includes(p)));
-      const mt = activeTags.every(t => r.tags.some(rt => rt.toLowerCase() === t));
+      const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+const mt = activeTags.every(t => r.tags.some(rt => norm(rt) === norm(t)));
       const mf = !filterForgottenGems || (r.timesMade > 0 && (!r.lastMade || r.lastMade < twentyOneDaysAgo));
       return mq && mp && mt && mf;
     });
