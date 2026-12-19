@@ -893,8 +893,8 @@ function jumpToCategory(slug) {
   function getFiltered() {
     const q = document.getElementById('search').value.toLowerCase();
     const twentyOneDaysAgo = new Date(Date.now() - 21 * 86400000).toISOString().split('T')[0];
-if (!showHidden && isHiddenForUser(r.id)) return false;
     return db.filter(r => {
+      if (!showHidden && isHiddenForUser(r.id)) return false;
       if (activeOwner !== 'All' && r.owner.toLowerCase() !== activeOwner.toLowerCase()) return false;
       const mq = !q ||
         r.name.toLowerCase().includes(q) ||
