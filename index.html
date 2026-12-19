@@ -478,6 +478,47 @@
 
     #loader { text-align: center; color: var(--ink-muted); padding: 40px 0; }
     .notes-status { font-size: 0.78rem; color: #15803d; font-weight: 600; margin-left: 8px; }
+ /* Unobtrusive Category Jump Bar */
+.cat-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 6px 2px 10px;
+  margin: 4px 0 8px;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.78rem;
+}
+.cat-jump-label {
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+.cat-jump-link {
+  color: var(--ink-muted);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: background 0.12s, color 0.12s;
+}
+.cat-jump-link:hover {
+  background: var(--surface);
+  color: var(--accent);
+}
+.hidden-toggle {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px 6px;
+}
+.hidden-toggle:hover { color: var(--ink); }
   </style>
 </head>
 <body>
@@ -625,6 +666,42 @@
   let selectedPantry = JSON.parse(localStorage.getItem('pantryList') || '[]');
   let nextUp = JSON.parse(localStorage.getItem('nextUpRecipes') || '[]');
   let checkedShopping = JSON.parse(localStorage.getItem('checkedShopping') || '[]');
+ let hiddenMap = JSON.parse(localStorage.getItem('hiddenRecipesByUser') || '{}');
+let showHidden = false;
+
+function currentHideUser() {
+  return activeOwner === 'All' ? 'Paul' : activeOwner;
+}
+
+function getHiddenIds(user = currentHideUser()) {
+  return hiddenMap[user] || [];
+}
+
+function isHiddenForUser(id, user = currentHideUser()) {
+  return getHiddenIds(user).includes(String(id));
+}
+
+function toggleHideRecipe(id) {
+  const user = currentHideUser();
+  const s = String(id);
+  if (!hiddenMap[user]) hiddenMap[user] = [];
+  const i = hiddenMap[user].indexOf(s);
+  if (i > -1) hiddenMap[user].splice(i, 1);
+  else hiddenMap[user].push(s);
+  localStorage.setItem('hiddenRecipesByUser', JSON.stringify(hiddenMap));
+  render();
+  if (currentDetailId === s) renderDetailContent(db.find(x => x.id === s));
+}
+
+function toggleShowHidden() {
+  showHidden = !showHidden;
+  render();
+}
+
+function jumpToCategory(slug) {
+  const el = document.getElementById('cat-' + slug);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
   let filterForgottenGems = false;
   let wakeLock = null;
   let currentDetailId = null;
@@ -816,7 +893,7 @@
   function getFiltered() {
     const q = document.getElementById('search').value.toLowerCase();
     const twentyOneDaysAgo = new Date(Date.now() - 21 * 86400000).toISOString().split('T')[0];
-
+if (!showHidden && isHiddenForUser(r.id)) return false;
     return db.filter(r => {
       if (activeOwner !== 'All' && r.owner.toLowerCase() !== activeOwner.toLowerCase()) return false;
       const mq = !q ||
@@ -936,20 +1013,32 @@ const mt = activeTags.every(t => r.tags.some(rt => norm(rt) === norm(t)));
       return;
     }
 
-    if (sortMode === 'category') {
-      const grouped = {};
-      filtered.forEach(r => {
-        if (!grouped[r.category]) grouped[r.category] = [];
-        grouped[r.category].push(r);
-      });
-      feed.innerHTML = Object.keys(grouped).sort().map(cat => `
-        <div class="section-header">
-          <h2>${cat}</h2>
-          <span class="section-count">${grouped[cat].length}</span>
-        </div>
-        <div class="card-grid">${grouped[cat].map(renderCard).join('')}</div>
-      `).join('');
-    } else {
+if (sortMode === 'category') {
+  const grouped = {};
+  filtered.forEach(r => {
+    if (!grouped[r.category]) grouped[r.category] = [];
+    grouped[r.category].push(r);
+  });
+  const cats = Object.keys(grouped).sort();
+  const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const hiddenCount = getHiddenIds().length;
+
+  const jumpBar = `
+    <div class="cat-jump-bar">
+      <span class="cat-jump-label">Jump:</span>
+      ${cats.map(cat => `<a class="cat-jump-link" onclick="jumpToCategory('${slugify(cat)}')">${cat} (${grouped[cat].length})</a>`).join('')}
+      ${hiddenCount > 0 ? `<button class="hidden-toggle" onclick="toggleShowHidden()">${showHidden ? 'Hide hidden' : `Show hidden (${hiddenCount})`}</button>` : ''}
+    </div>
+  `;
+
+  feed.innerHTML = jumpBar + cats.map(cat => `
+    <div class="section-header" id="cat-${slugify(cat)}">
+      <h2>${cat}</h2>
+      <span class="section-count">${grouped[cat].length}</span>
+    </div>
+    <div class="card-grid">${grouped[cat].map(renderCard).join('')}</div>
+  `).join('');
+} else {
       const sorted = [...filtered];
       if (sortMode === 'mostCooked') sorted.sort((a, b) => b.timesMade - a.timesMade);
       else if (sortMode === 'rating') sorted.sort((a, b) => getAverageRating(b) - getAverageRating(a) || b.timesMade - a.timesMade);
@@ -1008,8 +1097,7 @@ const mt = activeTags.every(t => r.tags.some(rt => norm(rt) === norm(t)));
         <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
         <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? 'In Meal Plan' : '+ Meal Plan'}</button>
         <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
-        <button class="btn danger" onclick="deleteRecipe('${r.id}')">Delete</button>
-      </div>
+<button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide for ${currentHideUser()}`}</button>      </div>
 
       <!-- Per-Person Family Ratings -->
       <div class="ratings-panel">
