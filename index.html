@@ -763,8 +763,33 @@ function jumpToCategory(slug) {
 
   function initUI() {
     renderFamilyBar();
-    renderTagBar();
-    generatePantryChips();
+function renderTagBar() {
+  const counts = {};
+  const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+  const labelMap = {};
+
+  db.forEach(r => {
+    r.tags.forEach(raw => {
+      const k = norm(raw);
+      if (!k) return;
+      counts[k] = (counts[k] || 0) + 1;
+      if (!labelMap[k]) {
+        labelMap[k] = raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      }
+    });
+  });
+
+  // Sort by most frequent, take top 14 (keep any active tag visible)
+  const topKeys = Object.keys(counts)
+    .sort((a, b) => counts[b] - counts[a])
+    .filter((k, idx) => idx < 14 || activeTags.includes(k));
+
+  document.getElementById('tag-bar').innerHTML = topKeys.map(k => `
+    <button class="tag-chip ${activeTags.includes(k) ? 'active' : ''}" onclick="toggleTag('${k}')">
+      ${labelMap[k]} (${counts[k]})
+    </button>
+  `).join('');
+}    generatePantryChips();
     document.getElementById('f-owner').innerHTML =
       FAMILY_MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
     const vs = document.getElementById('viewerSelect');
@@ -915,6 +940,9 @@ vs.value = currentViewer;
         }
         document.getElementById('loader').style.display = 'none';
         render();
+        document.getElementById('loader').style.display = 'none';
+        render();
+        renderTagBar();
       })
       .catch(() => {
         document.getElementById('loader').textContent = 'Error loading recipes.';
