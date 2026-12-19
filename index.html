@@ -590,9 +590,9 @@
           </div>
         </div>
         <div class="form-grid">
-          <div class="form-field">
+        <div class="form-field">
             <label>Category</label>
-            <input type="text" id="f-category" placeholder="e.g. Beef, Soup, Vegetarian">
+            <select id="f-category"></select>
           </div>
           <div class="form-field">
             <label>Prep / Cook Time</label>
@@ -612,6 +612,7 @@
         <div class="form-field">
           <label>Tags (comma separated)</label>
           <input type="text" id="f-tags" placeholder="e.g. Quick Lunch, Post-Workout, One-Pan">
+          <div id="f-tag-picker" style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;"></div>
         </div>
         <div class="form-field">
           <label>Ingredients * (one per line)</label>
@@ -1253,7 +1254,39 @@ ${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${
     switchFormTab('form');
     document.getElementById('formModal').style.display = 'flex';
   }
+function populateFormOptions(selectedCat = '') {
+  // 1. Categories dropdown from existing recipes
+  const cats = [...new Set(db.map(r => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (selectedCat && !cats.includes(selectedCat)) cats.push(selectedCat);
+  const catSel = document.getElementById('f-category');
+  catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  catSel.value = selectedCat || cats[0] || 'Uncategorized';
 
+  // 2. Clickable tag pills from existing recipes
+  const counts = {};
+  db.forEach(r => r.tags.forEach(t => {
+    const clean = t.trim();
+    if (clean) counts[clean] = (counts[clean] || 0) + 1;
+  }));
+  const topTags = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  const current = document.getElementById('f-tags').value
+    .split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+
+  document.getElementById('f-tag-picker').innerHTML = topTags.map(t => {
+    const isActive = current.includes(t.toLowerCase());
+    return `<button type="button" class="tag-chip ${isActive ? 'active' : ''}" onclick="toggleFormTag('${t.replace(/'/g, "\\'")}')">${t}</button>`;
+  }).join('');
+}
+
+function toggleFormTag(tag) {
+  const input = document.getElementById('f-tags');
+  const list = input.value.split(',').map(x => x.trim()).filter(Boolean);
+  const idx = list.findIndex(x => x.toLowerCase() === tag.toLowerCase());
+  if (idx > -1) list.splice(idx, 1);
+  else list.push(tag);
+  input.value = list.join(', ');
+  populateFormOptions(document.getElementById('f-category').value);
+}
   function openEditModal(id) {
     const r = db.find(x => x.id === String(id));
     if (!r) return;
@@ -1262,7 +1295,7 @@ ${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${
     document.getElementById('f-id').value = r.id;
     document.getElementById('f-name').value = r.name;
     document.getElementById('f-owner').value = r.owner;
-    document.getElementById('f-category').value = r.category;
+populateFormOptions(r.category);
     document.getElementById('f-prepTime').value = r.prepTime;
     document.getElementById('f-servings').value = r.servings;
     document.getElementById('f-drink').value = r.drink;
@@ -1272,6 +1305,7 @@ ${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${
     document.getElementById('f-notes').value = r.notes;
     document.getElementById('formTabs').style.display = 'none';
     switchFormTab('form');
+    populateFormOptions();
     document.getElementById('formModal').style.display = 'flex';
   }
 
