@@ -2920,7 +2920,7 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
     return escaped.replace(
-      / (\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?) /gi,
+      /\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi,
       (match, num, unit) => {
         const val = parseFloat(num);
         const u = unit.toLowerCase();
@@ -2997,8 +2997,7 @@
     const r = db.find(x => x.id === String(id));
     if (!r) return;
     const rawSteps = r.method
-      ? r.method.split(/(?= \d+\.\s*)|
-+/).map(s => s.trim()).filter(Boolean)
+      ? r.method.split(/(?=\b\d+\.\s*)|\n+/).map(s => s.trim()).filter(Boolean)
       : ['No method steps recorded yet.'];
     cookSteps = rawSteps;
     cookIdx = 0;
