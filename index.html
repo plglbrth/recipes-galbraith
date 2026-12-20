@@ -2511,7 +2511,7 @@
     }).join('');
   }
 
-  function selectProfile(person) {
+ function selectProfile(person) {
     if (person === 'All') {
       activeOwner = 'All';
       localStorage.setItem('activeOwner', 'All');
@@ -2524,17 +2524,19 @@
     const btn = document.getElementById('switchProfileBtn');
     if (btn) btn.textContent = person === 'All' ? 'All Profiles' : `Profile: ${person}`;
     document.getElementById('profileGate').classList.add('hidden');
-    function playSplash() {
+    playSplash();
+    localStorage.setItem('profilePicked', '1');
+    renderFamilyBar();
+    render();
+  }
+
+  function playSplash() {
     const el = document.getElementById('splashScreen');
     if (!el) return;
     el.classList.remove('show');
     void el.offsetWidth; // restart animation cleanly
     el.classList.add('show');
     setTimeout(() => el.classList.remove('show'), 1400);
-  }
-    localStorage.setItem('profilePicked', '1');
-    renderFamilyBar();
-    render();
   }
 
   function openProfileGate() {
