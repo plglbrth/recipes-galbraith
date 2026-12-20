@@ -3344,17 +3344,19 @@
     // Check explicit "Pairs: X" tags first — if present, return ONLY those
     const explicit = [];
     r.tags.forEach(t => {
-      const m = t.match(/^pairs\s*:\s*(.+)$/i);
+      const m = t.match(/pairs\s*:\s*(.+)$/i);
       if (m) explicit.push(m[1].trim().toLowerCase());
     });
 
     if (explicit.length) {
+      const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       return explicit.map(e => {
+        const eNorm = norm(e);
         return db.find(x => {
           if (x.id === r.id) return false;
           if (!showHidden && isHiddenForUser(x.id)) return false;
-          const xName = x.name.toLowerCase();
-          return xName === e || xName.includes(e);
+          const xNorm = norm(x.name);
+          return xNorm === eNorm || xNorm.includes(eNorm) || eNorm.includes(xNorm);
         });
       }).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 4);
     }
