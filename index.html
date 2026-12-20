@@ -3324,7 +3324,7 @@
         <h2>${r.name}</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
-          <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
+         <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${(r.madeBy && r.madeBy[currentViewer]) || 0})</button>
           <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
           <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn ${wakeLock ? 'active' : ''}" onclick="toggleWakeLock(); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${wakeLock ? 'Screen Awake' : 'Keep Awake'}</button>
