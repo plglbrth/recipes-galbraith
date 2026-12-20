@@ -3425,9 +3425,10 @@
     apiPost({ action: 'rate', id: r.id, user: person, rating: stars }).catch(console.error);
   }
 
-  function logMade(id) {
+ function logMade(id) {
     const btn = document.getElementById(`made-btn-${id}`);
     const r = db.find(x => x.id === String(id));
+    const myCount = (r && r.madeBy && Number(r.madeBy[currentViewer] || 0)) || 0;
     if (btn) { btn.textContent = 'Logging...'; btn.disabled = true; }
     apiPost({ action: 'log_made', id, user: currentViewer }).then(data => {
       if (data.status === 'success') {
@@ -3440,6 +3441,17 @@
             r.madeBy[currentViewer] = Number(r.madeBy[currentViewer] || 0) + 1;
           }
         }
+        render();
+        if (currentDetailId === String(id)) renderDetailContent(r);
+      } else {
+        if (btn) { btn.textContent = `I Made This (${myCount})`; btn.disabled = false; }
+        alert('Could not log cook: ' + (data.message || 'Unknown error'));
+      }
+    }).catch(() => {
+      if (btn) { btn.textContent = `I Made This (${myCount})`; btn.disabled = false; }
+      alert('Network error — could not log that cook. Check your connection and try again.');
+    });
+  }
         render();
         if (currentDetailId === String(id)) renderDetailContent(r);
       } else {
