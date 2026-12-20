@@ -3363,7 +3363,7 @@
     });
     if (!wanted.size) return [];
 
-    const sideCatRegex = /\b(side|sides|bread|breads|baking|baked|flatbread|naan|salad|salads|dip|dips|sauce|sauces|accompaniment|chutney|raita|slaw)\b/i;
+    const sideCatRegex = /\b(side|sides|bread|dough|flatbread|naan|salad|salads|dip|dips|sauce|sauces|accompaniment|chutney|raita|slaw)\b/i;
     return db.filter(x => {
       if (x.id === r.id) return false;
       if (!showHidden && isHiddenForUser(x.id)) return false;
@@ -3372,9 +3372,8 @@
       const xTags = x.tags.join(' ').toLowerCase();
       // Always allow explicit "Pairs: ..." matches by name or tag
       if (explicit.length && explicit.some(e => xName.includes(e) || xTags.includes(e))) return true;
-      // Otherwise require the candidate to actually be in a bread/side/salad/dip/sauce category
-      const isSideItem = sideCatRegex.test(xCat) || sideCatRegex.test(xTags);
-      if (!isSideItem) return false;
+      // Otherwise require the candidate's category to actually be a bread/side/salad/dip/sauce category
+      if (!sideCatRegex.test(xCat)) return false;
       const xText = xName + ' ' + xCat + ' ' + xTags;
       return [...wanted].some(w => xText.includes(w));
     }).slice(0, 4);
@@ -3423,7 +3422,13 @@
           <span class="badge">${r.category}</span>
           ${r.prepTime ? `<span class="badge">${r.prepTime}</span>` : ''}
           ${r.servings ? `<span class="badge">Serves ${Number(r.servings) * currentScale}</span>` : ''}
-          ${r.drink ? `<span class="badge">Pour: ${r.drink}</span>` : ''}
+          ${r.drink ? (() => {
+            const dLower = r.drink.toLowerCase();
+            const matchDrink = db.find(x => x.id !== r.id && (x.category || '').toLowerCase() === 'drinks' && (dLower.includes(x.name.toLowerCase()) || x.name.toLowerCase().includes(dLower)));
+            return matchDrink
+              ? `<button type="button" class="badge" style="cursor:pointer; border-color:#e50914; color:#fff;" onclick="openDetailModal('${matchDrink.id}')" title="Open drink recipe">Pour: ${r.drink} →</button>`
+              : `<span class="badge">Pour: ${r.drink}</span>`;
+          })() : ''}
         </div>
         <h2>${r.name}</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
