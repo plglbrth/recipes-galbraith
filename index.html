@@ -2425,6 +2425,15 @@
     return (!isNaN(n) && n > 0) ? { Paul: n } : {};
   }
 
+  function parseMadeBy(raw) {
+    if (!raw) return {};
+    const s = String(raw).trim();
+    if (s.startsWith('{')) {
+      try { return JSON.parse(s); } catch (e) { return {}; }
+    }
+    return {};
+  }
+
   function getAverageRating(r) {
     const vals = Object.values(r.ratings || {}).filter(v => Number(v) > 0);
     if (vals.length === 0) return 0;
@@ -2699,7 +2708,9 @@
               tags: c[11] ? c[11].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
               prepTime: c[12] || '',
               servings: c[13] || '',
-              image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : ''
+              image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : '',
+              savedBy: c[15] ? c[15].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
+              madeBy: parseMadeBy(c[16])
             });
           }
         }
@@ -3056,10 +3067,14 @@
       </div>
     ` : '';
 
-    // "Because you made X" smart recommendation row
-    const anchor = [...visibleDb]
+    // "Because you made X" smart recommendation row (per-profile with family fallback)
+    const personalAnchor = [...visibleDb]
+      .filter(r => r.madeBy && Number(r.madeBy[currentViewer] || 0) > 0)
+      .sort((a, b) => Number(b.madeBy[currentViewer] || 0) - Number(a.madeBy[currentViewer] || 0) || getAverageRating(b) - getAverageRating(a))[0];
+    const familyAnchor = [...visibleDb]
       .filter(r => r.timesMade > 0)
       .sort((a, b) => b.timesMade - a.timesMade || getAverageRating(b) - getAverageRating(a))[0];
+    const anchor = personalAnchor || familyAnchor;
     let becauseRowHtml = '';
     if (anchor) {
       const aTags = new Set(anchor.tags.map(norm));
@@ -3070,10 +3085,13 @@
         return sameCat || sharedTag;
       }).slice(0, 8);
       if (recs.length >= 2) {
+        const heading = personalAnchor
+          ? `Because you made ${anchor.name}`
+          : `Because the family loved ${anchor.name}`;
         becauseRowHtml = `
           <div class="carousel-section">
             <div class="carousel-header">
-              <h2>Because you made ${anchor.name}</h2>
+              <h2>${heading}</h2>
               <span class="carousel-count">${recs.length} similar · scroll →</span>
             </div>
             <div class="carousel-track">
@@ -3409,14 +3427,28 @@
 
   function logMade(id) {
     const btn = document.getElementById(`made-btn-${id}`);
-    if (btn) btn.textContent = 'Logging...';
-    apiPost({ action: 'log_made', id }).then(data => {
+    const r = db.find(x => x.id === String(id));
+    if (btn) { btn.textContent = 'Logging...'; btn.disabled = true; }
+    apiPost({ action: 'log_made', id, user: currentViewer }).then(data => {
       if (data.status === 'success') {
-        const r = db.find(x => x.id === String(id));
-        if (r) { r.timesMade = data.newCount; r.lastMade = data.lastMade; }
+        if (r) {
+          r.timesMade = data.newCount;
+          r.lastMade = data.lastMade;
+          if (data.madeBy) r.madeBy = data.madeBy;
+          else {
+            if (!r.madeBy) r.madeBy = {};
+            r.madeBy[currentViewer] = Number(r.madeBy[currentViewer] || 0) + 1;
+          }
+        }
         render();
         if (currentDetailId === String(id)) renderDetailContent(r);
+      } else {
+        if (btn) { btn.textContent = `I Made This (${r ? r.timesMade : 0})`; btn.disabled = false; }
+        alert('Could not log cook: ' + (data.message || 'Unknown error'));
       }
+    }).catch(() => {
+      if (btn) { btn.textContent = `I Made This (${r ? r.timesMade : 0})`; btn.disabled = false; }
+      alert('Network error — could not log that cook. Check your connection and try again.');
     });
   }
 
