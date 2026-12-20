@@ -1839,9 +1839,63 @@
     #toTopBtn.visible {
       transform: translateX(-50%) translateY(0);
     }
+
+    /* === v16: SAVED/PINNED TO TRY, EMPTY KITCHEN STATE & MOBILE POLISH === */
     @media (max-width: 640px) {
-  #wakeLockBtn { display: none; }
-}
+      #wakeLockBtn {
+        display: none;
+      }
+    }
+
+    .card-footer-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-save {
+      background: transparent;
+      border: 1px solid #444;
+      color: #d4d4d4;
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-save:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+    .btn-save.saved {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: #e50914;
+      color: #ff6b6b;
+    }
+
+    .empty-kitchen-box {
+      background: #1f1f1f;
+      border: 1px dashed #3f3f3f;
+      border-radius: 10px;
+      padding: 36px 20px;
+      text-align: center;
+      margin: 18px 0 32px;
+    }
+    .empty-kitchen-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      color: #fff;
+    }
+    .empty-kitchen-box p {
+      margin: 0 0 18px;
+      color: #b3b3b3;
+      font-size: 0.92rem;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
   </style>
 </head>
 <body>
@@ -2174,18 +2228,43 @@
   }
 
   function isSavedByUser(id, user = currentViewer) {
-    return getSavedIds(user).includes(String(id));
+    const s = String(id);
+    const r = db.find(x => x.id === s);
+    if (r && Array.isArray(r.savedBy) && r.savedBy.length > 0) {
+      if (r.savedBy.some(u => u.toLowerCase() === user.toLowerCase())) return true;
+    }
+    return getSavedIds(user).includes(s);
   }
 
   function toggleSaveRecipe(id) {
     const s = String(id);
-    if (!savedMap[currentViewer]) savedMap[currentViewer] = [];
-    const i = savedMap[currentViewer].indexOf(s);
-    if (i > -1) savedMap[currentViewer].splice(i, 1);
-    else savedMap[currentViewer].push(s);
+    const r = db.find(x => x.id === s);
+    const targetUser = (activeOwner !== 'All') ? activeOwner : currentViewer;
+    if (!savedMap[targetUser]) savedMap[targetUser] = [];
+    const localIdx = savedMap[targetUser].indexOf(s);
+    const currentlySaved = isSavedByUser(s, targetUser);
+
+    if (currentlySaved) {
+      if (localIdx > -1) savedMap[targetUser].splice(localIdx, 1);
+      if (r && Array.isArray(r.savedBy)) {
+        r.savedBy = r.savedBy.filter(u => u.toLowerCase() !== targetUser.toLowerCase());
+      }
+    } else {
+      if (localIdx === -1) savedMap[targetUser].push(s);
+      if (r) {
+        if (!Array.isArray(r.savedBy)) r.savedBy = [];
+        if (!r.savedBy.some(u => u.toLowerCase() === targetUser.toLowerCase())) {
+          r.savedBy.push(targetUser);
+        }
+      }
+    }
+
     localStorage.setItem('savedRecipesByUser', JSON.stringify(savedMap));
     render();
-    if (currentDetailId === s) renderDetailContent(db.find(x => x.id === s));
+    if (currentDetailId === s) renderDetailContent(r);
+
+    // Sync to Google Sheet via Apps Script (if backend supports 'save' action)
+    apiPost({ action: 'save', id: s, user: targetUser, saved: !currentlySaved }).catch(() => {});
   }
 
   function toggleShowHidden() {
@@ -2291,7 +2370,7 @@
     const catBtn = `<button class="cat-pill-btn" onclick="openCategoriesOverlay()">Categories <span class="caret">▾</span></button>`;
     bar.innerHTML = catBtn + tabs;
     document.getElementById('page-title').textContent =
-      activeOwner === 'All' ? 'Galbraith Cookbook' : `${activeOwner}'s Kitchen`;
+      activeOwner === 'All' ? 'Galbraiths Cookbook' : `${activeOwner}'s Kitchen`;
   }
 
   function openCategoriesOverlay() {
@@ -2482,7 +2561,8 @@
               tags: c[11] ? c[11].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
               prepTime: c[12] || '',
               servings: c[13] || '',
-              image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : ''
+              image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : '',
+              savedBy: c[15] ? c[15].split(/[,|]/).map(x => x.trim()).filter(Boolean) : []
             });
           }
         }
@@ -2617,7 +2697,10 @@
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
-          <button class="btn ${isPlanned ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleNextUp('${r.id}')">${isPlanned ? '✓ My List' : '+ My List'}</button>
+          <div class="card-footer-actions">
+            <button class="btn ${isPlanned ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleNextUp('${r.id}')">${isPlanned ? '✓ My List' : '+ My List'}</button>
+            <button class="btn-save ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'saved' : ''}" onclick="toggleSaveRecipe('${r.id}')" title="Pin to Kitchen">${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'Pinned' : 'Pin'}</button>
+          </div>
           <button class="btn" style="font-size:0.76rem; padding:4px 9px;" onclick="openDetailModal('${r.id}')">▶ Cook</button>
         </div>
       </div>
@@ -2777,6 +2860,21 @@
     // Dedicated "Recently Added" row (last 8 recipes added to the sheet, newest first)
     const recentRecipes = visibleDb.slice(-8).reverse();
 
+    // "Saved to Try" row (bookmarked/pinned recipes for this kitchen)
+    const targetKitchen = activeOwner !== 'All' ? activeOwner : currentViewer;
+    const savedRecipes = visibleDb.filter(r => isSavedByUser(r.id, targetKitchen));
+    const savedRowHtml = savedRecipes.length ? `
+      <div class="carousel-section">
+        <div class="carousel-header">
+          <h2>Pinned to Try</h2>
+          <span class="carousel-count">${savedRecipes.length} saved · scroll →</span>
+        </div>
+        <div class="carousel-track">
+          ${savedRecipes.map(renderCard).join('')}
+        </div>
+      </div>
+    ` : '';
+
     // "My List" row (pinned meal plan recipes)
     const myListRecipes = visibleDb.filter(r => nextUp.includes(String(r.id)));
     const myListRowHtml = myListRecipes.length ? `
@@ -2866,7 +2964,7 @@
       </div>
     ` : '';
 
-    const rowsHtml = heroHtml + continueRowHtml + myListRowHtml + becauseRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
+    const rowsHtml = heroHtml + savedRowHtml + continueRowHtml + myListRowHtml + becauseRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
       const matches = db.filter(r => {
         if (!showHidden && isHiddenForUser(r.id)) return false;
         return r.tags.some(rt => norm(rt) === tag.key);
@@ -2902,7 +3000,18 @@
     const sortMode = document.getElementById('sortMode').value;
 
     if (!filtered.length) {
-      feed.innerHTML = `<p style="text-align:center; color:var(--ink-muted); padding:40px 0;">No recipes match your current filters.</p>`;
+      const hasFilters = document.getElementById('search').value.trim() || activeTags.length || selectedPantry.length || filterForgottenGems;
+      if (activeOwner !== 'All' && !hasFilters) {
+        feed.innerHTML = `
+          <div class="empty-kitchen-box">
+            <h3>Nothing in ${activeOwner}'s Kitchen yet</h3>
+            <p>Browse all recipes and tap <strong>Pin</strong> on any dish you want to try. It'll show up right here without cluttering your meal plan.</p>
+            <button class="btn primary" onclick="setOwner('All')">Browse all recipes</button>
+          </div>
+        `;
+      } else {
+        feed.innerHTML = `<p style="text-align:center; color:var(--ink-muted); padding:40px 0;">No recipes match your current filters.</p>`;
+      }
       return;
     }
 
