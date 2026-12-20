@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Galbraiths Cookbook</title>
+  <title>Cookbook Galbraith</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#141414">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Galbraiths Cookbook">
+  <meta name="apple-mobile-web-app-title" content="Cookbook Galbraith">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="apple-touch-icon" sizes="192x192" href="icon.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon.png">
@@ -1868,12 +1868,45 @@
       margin-left: auto;
       margin-right: auto;
     }
+
+    /* === v18: BOOKMARK ICON & SHOPPING LIST SEPARATION === */
+    .card-top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bookmark-btn {
+      background: transparent;
+      border: none;
+      padding: 2px;
+      margin: -2px -2px -2px 0;
+      color: #888;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .bookmark-btn:hover {
+      color: #fff;
+      transform: scale(1.1);
+    }
+    .bookmark-btn.saved {
+      color: #e50914;
+    }
+    .bookmark-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
   </style>
 </head>
 <body>
   <!-- Netflix-style Profile Gate -->
   <div id="profileGate">
-    <h1 class="gate-brand">Galbraiths Cookbook</h1>
+    <h1 class="gate-brand">Cookbook Galbraith</h1>
     <p class="gate-subtitle">Who's cooking tonight?</p>
     <div class="profile-grid" id="profileGrid">
       <button class="profile-card" onclick="selectProfile('Paul')">
@@ -1898,7 +1931,7 @@
   <div class="app-shell">
     <div class="topbar">
       <div class="brand">
-        <h1 id="page-title">Galbraiths Cookbook</h1>
+        <h1 id="page-title">Cookbook Galbraith</h1>
         <span>Shared kitchen &amp; meal planner</span>
       </div>
       <div class="action-group">
@@ -2342,7 +2375,7 @@
     const catBtn = `<button class="cat-pill-btn" onclick="openCategoriesOverlay()">Categories <span class="caret">▾</span></button>`;
     bar.innerHTML = catBtn + tabs;
     document.getElementById('page-title').textContent =
-      activeOwner === 'All' ? 'Galbraiths Cookbook' : `${activeOwner}'s Kitchen`;
+      activeOwner === 'All' ? 'Cookbook Galbraith' : `${activeOwner}'s Kitchen`;
   }
 
   function openCategoriesOverlay() {
@@ -2623,7 +2656,7 @@
         </div>
         <div class="hero-actions">
           <button class="hero-btn-play" onclick="openDetailModal('${hero.id}')">▶ Cook Now</button>
-          <button class="hero-btn-list" onclick="toggleNextUp('${hero.id}')">${isPlanned ? '✓ In My List' : '+ My List'}</button>
+          <button class="hero-btn-list" onclick="toggleNextUp('${hero.id}')">${isPlanned ? '✓ Shopping List' : '+ Shopping List'}</button>
           <button class="hero-btn-list" onclick="openRouletteModal()">Tonight's Roulette</button>
         </div>
         ${dotsHtml}
@@ -2656,7 +2689,14 @@
         <div>
           <div class="card-top">
             <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
-            <span class="match-score" style="font-size:0.78rem;">${matchPct}% Match</span>
+            <span class="card-top-right">
+              <span class="match-score" style="font-size:0.78rem;">${matchPct}% Match</span>
+              <button class="bookmark-btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSaveRecipe('${r.id}')" title="Save to My List" aria-label="Save to My List">
+                <svg viewBox="0 0 24 24" fill="${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+            </span>
           </div>
           <div class="card-title">${r.name}</div>
           <div class="card-meta">
@@ -2668,7 +2708,7 @@
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
-          <button class="btn ${isPlanned ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleNextUp('${r.id}')">${isPlanned ? '✓ My List' : '+ My List'}</button>
+          <button class="btn ${isPlanned ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleNextUp('${r.id}')">${isPlanned ? '✓ Shopping List' : '+ Shopping List'}</button>
           <button class="btn" style="font-size:0.76rem; padding:4px 9px;" onclick="openDetailModal('${r.id}')">▶ Cook</button>
         </div>
       </div>
@@ -2677,6 +2717,11 @@
 
   function renderNextUp() {
     const c = document.getElementById('next-up-container');
+    const prevPanel = c.querySelector('.next-up-panel');
+    const wasOpen = prevPanel ? prevPanel.open : false;
+    const prevInner = prevPanel ? prevPanel.querySelector('details') : null;
+    const wasInnerOpen = prevInner ? prevInner.open : true;
+
     const pinned = db.filter(r => nextUp.includes(String(r.id)));
     if (!pinned.length) { c.innerHTML = ''; return; }
 
@@ -2697,14 +2742,14 @@
 
     const remaining = list.filter(i => !checkedShopping.includes(i)).length;
     c.innerHTML = `
-      <details class="next-up-panel">
+      <details class="next-up-panel" ${wasOpen ? 'open' : ''}>
         <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; list-style:none;">
-          <strong>Meal Plan: ${pinned.length} meal${pinned.length === 1 ? '' : 's'} · ${remaining} item${remaining === 1 ? '' : 's'} left</strong>
-          <span style="font-size:0.78rem; font-weight:600; color:var(--accent);">Tap to expand</span>
+          <strong>Shopping List: ${pinned.length} meal${pinned.length === 1 ? '' : 's'} · ${remaining} item${remaining === 1 ? '' : 's'} left</strong>
+          <span style="font-size:0.78rem; font-weight:600; color:var(--accent);">Tap to ${wasOpen ? 'collapse' : 'expand'}</span>
         </summary>
         <div style="margin-top:10px;">
           <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
-            <button class="btn" style="font-size:0.72rem; padding:4px 10px; min-height:32px;" onclick="clearNextUp()">Clear Plan</button>
+            <button class="btn" style="font-size:0.72rem; padding:4px 10px; min-height:32px;" onclick="clearNextUp()">Clear List</button>
           </div>
           <div class="next-up-list">
             ${pinned.map(r => `
@@ -2714,8 +2759,8 @@
               </div>
             `).join('')}
           </div>
-          <details open style="margin-top:8px;">
-            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent);">Shopping List (${remaining} remaining)</summary>
+          <details ${wasInnerOpen ? 'open' : ''} style="margin-top:8px;">
+            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--accent);">Ingredients (${remaining} remaining)</summary>
             <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px; font-size:0.9rem;">
               ${list.map(item => `
                 <label style="display:flex; gap:9px; align-items:center; cursor:pointer; padding:2px 0; ${checkedShopping.includes(item) ? 'opacity:0.45; text-decoration:line-through;' : ''}">
@@ -2828,8 +2873,9 @@
     // Dedicated "Recently Added" row (last 8 recipes added to the sheet, newest first)
     const recentRecipes = visibleDb.slice(-8).reverse();
 
-    // "My List" row (pinned meal plan recipes)
-    const myListRecipes = visibleDb.filter(r => nextUp.includes(String(r.id)));
+    // "My List" row (bookmarked recipes via the corner icon)
+    const targetKitchen = activeOwner !== 'All' ? activeOwner : currentViewer;
+    const myListRecipes = visibleDb.filter(r => isSavedByUser(r.id, targetKitchen));
     const myListRowHtml = myListRecipes.length ? `
       <div class="carousel-section">
         <div class="carousel-header">
@@ -2958,7 +3004,7 @@
         feed.innerHTML = `
           <div class="empty-kitchen-box">
             <h3>Nothing in ${activeOwner}'s Kitchen yet</h3>
-            <p>Browse all recipes and tap <strong>+ My List</strong> on any dish you want to save or add to your meal plan.</p>
+            <p>Browse all recipes and tap the <strong>bookmark icon</strong> on any card to save it to your list, or <strong>+ Shopping List</strong> to gather its ingredients.</p>
             <button class="btn primary" onclick="setOwner('All')">Browse all recipes</button>
           </div>
         `;
@@ -3065,7 +3111,8 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
           <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
-          <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ In My List' : '+ My List'}</button>
+          <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
+          <button class="btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn ${wakeLock ? 'active' : ''}" onclick="toggleWakeLock(); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${wakeLock ? 'Screen Awake' : 'Keep Awake'}</button>
           <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
           <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>
@@ -3604,5 +3651,3 @@
   </script>
 </body>
 </html>
-index-v17.html
-Displaying index-v17.html.
