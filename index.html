@@ -1688,6 +1688,154 @@
         max-width: 280px;
       }
     }
+
+    /* === v15: NETFLIX CATEGORIES PILL & FULLSCREEN OVERLAY === */
+    .cat-pill-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid #555;
+      color: #fff;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .cat-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #fff;
+    }
+    .cat-pill-btn .caret {
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    #categoriesOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5500;
+      background: rgba(14, 14, 14, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      flex-direction: column;
+      padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    #categoriesOverlay.open {
+      display: flex;
+    }
+    .cat-overlay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto 20px;
+    }
+    .cat-overlay-header h2 {
+      font-family: "Bebas Neue", "Inter", sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+      color: #fff;
+      margin: 0;
+    }
+    .cat-overlay-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 24px;
+    }
+    @media (max-width: 520px) {
+      .cat-overlay-list {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+    .cat-overlay-item {
+      background: #1f1f1f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #e5e5e5;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .cat-overlay-item:hover {
+      background: #2b2b2b;
+      border-color: #e50914;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .cat-overlay-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #888;
+    }
+    .cat-overlay-footer {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .cat-overlay-close {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: #fff;
+      color: #141414;
+      border: none;
+      font-size: 1.6rem;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cat-overlay-close:active {
+      transform: scale(0.94);
+    }
+
+    /* Hide the old buried horizontal JUMP bar */
+    .cat-jump-bar {
+      display: none !important;
+    }
+
+    /* Keep floating ↑ Top button subtle & out of the way of card tags */
+    #toTopBtn {
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      background: rgba(24, 24, 24, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-color: #444;
+    }
+    #toTopBtn.visible {
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -1905,6 +2053,17 @@
     </div>
   </div>
 
+  <!-- Netflix-style Fullscreen Categories Overlay -->
+  <div id="categoriesOverlay" role="dialog" aria-modal="true" aria-label="Categories" onclick="if(event.target===this) closeCategoriesOverlay()">
+    <div class="cat-overlay-header">
+      <h2>Categories</h2>
+    </div>
+    <div class="cat-overlay-list" id="categoriesOverlayList"></div>
+    <div class="cat-overlay-footer">
+      <button class="cat-overlay-close" onclick="closeCategoriesOverlay()" aria-label="Close categories">×</button>
+    </div>
+  </div>
+
 <script>
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTss0_BSLB2LOJSotgAnQAq7jnXScbf6TpLBYlvU8MDMQ2GDQmXa1WlzdTArk3_Lc5oS_gKtIN6sM__/pub?output=csv";
   const API_URL = "https://script.google.com/macros/s/AKfycbzXyMj7J4xAHL9IomcjoxXkIE_tAnWRDpuXre3UgZtcIMGW8fktNIYOro091RelpJ5_VQ/exec";
@@ -2119,12 +2278,52 @@
 
   function renderFamilyBar() {
     const bar = document.getElementById('family-bar');
-    bar.innerHTML = ['All', ...FAMILY_MEMBERS].map(m => {
+    const tabs = ['All', ...FAMILY_MEMBERS].map(m => {
       const label = m === 'All' ? 'Food for Galbraiths' : `${m}'s Kitchen`;
       return `<button class="family-tab ${activeOwner === m ? 'active' : ''}" onclick="setOwner('${m}')">${label}</button>`;
     }).join('');
+    const catBtn = `<button class="cat-pill-btn" onclick="openCategoriesOverlay()">Categories <span class="caret">▾</span></button>`;
+    bar.innerHTML = catBtn + tabs;
     document.getElementById('page-title').textContent =
       activeOwner === 'All' ? 'Food for Galbraiths' : `${activeOwner}'s Kitchen`;
+  }
+
+  function openCategoriesOverlay() {
+    const listEl = document.getElementById('categoriesOverlayList');
+    if (!listEl) return;
+    const filtered = getFiltered();
+    const counts = {};
+    filtered.forEach(r => {
+      const cat = r.category || 'Uncategorized';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+    const cats = Object.keys(counts).sort();
+    const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const hiddenCount = getHiddenIds().length;
+
+    let itemsHtml = cats.map(cat => `
+      <button class="cat-overlay-item" onclick="closeCategoriesOverlay(); jumpToCategory('${slugify(cat)}')">
+        <span>${cat}</span>
+        <span class="cat-overlay-count">${counts[cat]}</span>
+      </button>
+    `).join('');
+
+    if (hiddenCount > 0) {
+      itemsHtml += `
+        <button class="cat-overlay-item" style="border-style:dashed;" onclick="closeCategoriesOverlay(); toggleShowHidden()">
+          <span>${showHidden ? 'Hide hidden recipes' : 'Show hidden recipes'}</span>
+          <span class="cat-overlay-count">${hiddenCount}</span>
+        </button>
+      `;
+    }
+
+    listEl.innerHTML = itemsHtml || `<p style="color:#888;">No categories available yet.</p>`;
+    document.getElementById('categoriesOverlay').classList.add('open');
+  }
+
+  function closeCategoriesOverlay() {
+    const el = document.getElementById('categoriesOverlay');
+    if (el) el.classList.remove('open');
   }
 
   function setOwner(member) {
