@@ -1,0 +1,9 @@
+{
+  "name": "Food for Galbraiths",
+  "short_name": "Galbraiths",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#e50914",
+  "description": "Shared kitchen and meal planner for Food for Galbraiths."
+}
