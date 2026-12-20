@@ -1122,11 +1122,12 @@
       font-size: 6.5rem;
       line-height: 0.8;
       color: #141414;
-      -webkit-text-stroke: 2.5px #666;
-      margin-right: -18px;
+      -webkit-text-stroke: 2.5px #888;
+      margin-right: 4px;
       z-index: 1;
       user-select: none;
       letter-spacing: -0.04em;
+      flex-shrink: 0;
     }
     .top10-item .recipe-card {
       width: 225px;
@@ -1183,7 +1184,7 @@
     @media (max-width: 640px) {
       .hero-billboard { padding: 26px 18px 22px; }
       .hero-billboard::before { font-size: 5.5rem; }
-      .top10-rank { font-size: 5rem; margin-right: -14px; }
+      .top10-rank { font-size: 5rem; margin-right: 2px; }
       .top10-item .recipe-card { width: 72vw; max-width: 240px; }
     }
 
@@ -2925,7 +2926,7 @@
           <div class="card-top">
             <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
             <span class="card-top-right">
-              <span class="match-score" style="font-size:0.78rem;">${matchPct}% Match</span>
+              <span class="match-score" style="font-size:0.78rem; white-space:nowrap;">${matchPct}% Match</span>
               <button class="bookmark-btn ${isPlanned ? 'saved' : ''}" onclick="event.stopPropagation(); toggleNextUp('${r.id}')" title="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}" aria-label="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}">
                 <svg viewBox="0 0 24 24" fill="${isPlanned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 11l4-7"></path>
@@ -3339,7 +3340,7 @@
     });
   }
 
-function getSuggestedSides(r) {
+  function getSuggestedSides(r) {
     // Check explicit "Pairs: X" tags first — if present, return ONLY those
     const explicit = [];
     r.tags.forEach(t => {
