@@ -1,6 +1,6 @@
 {
-  "name": "Food for Galbraiths",
-  "short_name": "Galbraiths",
+  "name": "Galbraiths Cookbook",
+  "short_name": "Recipes",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#141414",
