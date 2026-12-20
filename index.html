@@ -2140,7 +2140,11 @@
         </div>
       </div>
 
-      <div id="jsonTabPanel" style="display:none;">
+    <div id="jsonTabPanel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#222; border:1px solid #333; border-radius:8px; padding:10px 12px;">
+          <span style="font-size:0.82rem; color:#d4d4d4;">Need ChatGPT or Gemini to format a recipe?</span>
+          <button type="button" class="btn" id="copyPromptBtn" style="font-size:0.78rem; padding:5px 10px;" onclick="copyAiPrompt()">Copy AI Prompt</button>
+        </div>
         <textarea id="recipeInput" style="width:100%; height:180px; font-family:monospace; font-size:0.8rem; padding:10px; border:1px solid var(--border); border-radius:8px;" placeholder='{"name": "...", "owner": "Paul", "category": "...", "ingredients": ["..."], "method": "..."}'></textarea>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
           <button class="btn" onclick="closeFormModal()">Cancel</button>
@@ -3610,7 +3614,48 @@
       else alert('Error: ' + (data.message || 'Unknown'));
     });
   }
+function copyAiPrompt() {
+    const ownerName = currentViewer || 'Paul';
+    const prompt = `Convert the recipe below into a single valid JSON object for my recipe app. Output ONLY the raw JSON (no intro, no explanation).
 
+Use this exact schema:
+{
+  "name": "Recipe Title",
+  "owner": "${ownerName}",
+  "category": "Main Category (e.g. Curry, Pasta, Soup & Stew, Stir-Fry, Breakfast, Sides, Baking)",
+  "prepTime": "Total time (e.g. 25 mins)",
+  "servings": "Number only (e.g. 2)",
+  "drink": "Optional drink pairing, or empty string",
+  "tags": ["2 to 5 short tags", "e.g. Quick Dinner", "One-Pan", "High-Protein"],
+  "ingredients": [
+    "200g ingredient one",
+    "1 tbsp ingredient two"
+  ],
+  "method": "1. First step.\\n2. Second step.\\n3. Third step.",
+  "notes": "Brief chef's notes or tips, or empty string",
+  "image": ""
+}
+
+Rules:
+- Format "method" as a single string with numbered steps separated by \\n so my step-by-step Cook Mode splits them cleanly.
+- Include explicit times like "15 mins" or "5 mins" in the method steps so my in-app countdown timers pick them up automatically.
+- Keep "ingredients" as an array of strings, one ingredient per item.
+- Default "owner" to "${ownerName}" unless I specify another name (Paul, Katie, JJ, or Dad).
+- Leave "image" as "" unless I give you a direct image URL.
+
+Recipe to convert:
+[PASTE RECIPE, URL TEXT, OR NOTES HERE]`;
+
+    navigator.clipboard.writeText(prompt).then(() => {
+      const btn = document.getElementById('copyPromptBtn');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy AI Prompt'; }, 2000);
+      }
+    }).catch(() => {
+      alert('Could not auto-copy on this browser. Make sure you are on HTTPS.');
+    });
+  }
   function submitJsonRecipe() {
     let raw = document.getElementById('recipeInput').value.trim()
       .replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
