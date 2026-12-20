@@ -2087,6 +2087,44 @@
       object-fit: cover;
       flex-shrink: 0;
     }
+
+    /* === v33: READ-ONLY SHARE MODE (?share=1) & COMPACT RATINGS === */
+    body.is-read-only #profileGate,
+    body.is-read-only #switchProfileBtn,
+    body.is-read-only .fab-add,
+    body.is-read-only .ro-hide {
+      display: none !important;
+    }
+
+    .ratings-summary-panel {
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 16px;
+    }
+    .ratings-summary-text {
+      font-size: 0.9rem;
+      color: #d4d4d4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ratings-summary-text strong {
+      color: #46d369;
+    }
+    .my-rating-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
   </style>
 </head>
 <body>
@@ -2395,6 +2433,8 @@
 
   // Edit names here as needed (these drive both the kitchen tabs and the individual rating rows)
   const FAMILY_MEMBERS = ["Paul", "Katie", "JJ", "Dad"];
+  const IS_READ_ONLY = new URLSearchParams(window.location.search).get("share") === "1" || new URLSearchParams(window.location.search).get("readonly") === "1";
+  if (IS_READ_ONLY) document.body.classList.add("is-read-only");
 
   const PANTRY_CATEGORIES = {
     "Protein & Dairy": ["Chicken", "Beef", "Lamb", "Egg", "Pork", "Parmesan", "Cheddar", "Mozzarella", "Halloumi"],
@@ -2569,6 +2609,9 @@
   }
 
   async function apiPost(payload) {
+    if (IS_READ_ONLY) {
+      return { status: 'readonly' };
+    }
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2641,8 +2684,12 @@
       FAMILY_MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
     const btn = document.getElementById('switchProfileBtn');
     if (btn) btn.textContent = activeOwner === 'All' ? 'All Profiles' : `Profile: ${currentViewer}`;
-    if (localStorage.getItem('profilePicked') === '1') {
+    if (IS_READ_ONLY || localStorage.getItem('profilePicked') === '1') {
       document.getElementById('profileGate').classList.add('hidden');
+    }
+    if (IS_READ_ONLY) {
+      const addBtn = document.querySelector('.topbar .btn.primary');
+      if (addBtn) addBtn.classList.add('ro-hide');
     }
   }
 
@@ -2654,7 +2701,7 @@
       return `<option value="${m}" ${activeOwner === m ? 'selected' : ''}>${label}</option>`;
     }).join('');
     const submittedSelect = `<select class="cat-pill-btn" style="appearance:auto; -webkit-appearance:auto; background-color:#1f1f1f;" onchange="setOwner(this.value)" aria-label="Filter by who submitted the recipe">${submittedOptions}</select>`;
-    bar.innerHTML = catBtn + submittedSelect;
+    bar.innerHTML = IS_READ_ONLY ? catBtn : (catBtn + submittedSelect);
     document.getElementById('page-title').textContent = 'Cookbook Galbraith';
   }
 
@@ -2987,7 +3034,7 @@
         <h2 class="hero-title">${hero.name}</h2>
         <div class="hero-meta">
           <span class="match-score">${match}% Match</span>
-          <span>${hero.owner}'s Kitchen</span>
+          ${IS_READ_ONLY ? '' : `<span>${hero.owner}'s Kitchen</span>`}
           <span class="maturity-pill">${hero.category}</span>
           ${hero.prepTime ? `<span>${hero.prepTime}</span>` : ''}
           <span>${hero.timesMade > 0 ? `Made ${hero.timesMade}x` : 'New'}</span>
@@ -3026,7 +3073,7 @@
       <div class="recipe-card ${avg >= 4.5 ? 'banger' : ''}" style="--card-accent:${accentColor};" onclick="openDetailModal('${r.id}')">
         <div>
           <div class="card-top">
-            <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
+            <span>${IS_READ_ONLY ? '' : `<span class="owner-pill">${r.owner}</span>`}${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
             <span class="card-top-right">
               <span class="match-score" style="font-size:0.78rem; white-space:nowrap;">${matchPct}% Match</span>
               <button class="bookmark-btn ${isPlanned ? 'saved' : ''}" onclick="event.stopPropagation(); toggleNextUp('${r.id}')" title="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}" aria-label="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}">
@@ -3049,7 +3096,7 @@
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
-          <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
+          ${IS_READ_ONLY ? '<span></span>' : `<button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>`}
           <button class="btn" style="font-size:0.76rem; padding:4px 9px;" onclick="openDetailModal('${r.id}')">▶ Cook</button>
         </div>
       </div>
@@ -3216,7 +3263,7 @@
 
     // "My List" row (bookmarked recipes for the active profile)
     const myListRecipes = visibleDb.filter(r => isSavedByUser(r.id, currentViewer));
-    const myListRowHtml = myListRecipes.length ? `
+    const myListRowHtml = (!IS_READ_ONLY && myListRecipes.length) ? `
       <div class="carousel-section">
         <div class="carousel-header">
           <h2>My List</h2>
@@ -3251,7 +3298,7 @@
 
     // "Continue Cooking" row (last opened recipes for this viewer)
     const continueRecipes = getContinueRecipes(visibleDb);
-    const continueRowHtml = continueRecipes.length ? `
+    const continueRowHtml = (!IS_READ_ONLY && continueRecipes.length) ? `
       <div class="carousel-section">
         <div class="carousel-header">
           <h2>Continue Cooking for ${currentViewer}</h2>
@@ -3312,7 +3359,7 @@
 
     // "What ___ has been cooking" dynamic rows for other family members
     const otherMembers = FAMILY_MEMBERS.filter(m => m.toLowerCase() !== currentViewer.toLowerCase());
-    const familyCookingRowsHtml = (activeOwner === 'All' ? otherMembers : []).map(member => {
+    const familyCookingRowsHtml = (!IS_READ_ONLY && activeOwner === 'All' ? otherMembers : []).map(member => {
       const mRecipes = db
         .filter(r => {
           if (!showHidden && isHiddenForUser(r.id)) return false;
@@ -3530,7 +3577,7 @@
         <button class="modal-close" onclick="closeDetailModal()" style="z-index:5;">×</button>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
           <span class="match-score" style="font-size:0.82rem;">${matchPct}% Match</span>
-          <span class="owner-pill">${r.owner}'s Kitchen</span>
+          ${IS_READ_ONLY ? '' : `<span class="owner-pill">${r.owner}'s Kitchen</span>`}
           <span class="badge">${r.category}</span>
           ${r.prepTime ? `<span class="badge">${r.prepTime}</span>` : ''}
           ${r.servings ? `<span class="badge">Serves ${Number(r.servings) * currentScale}</span>` : ''}
@@ -3545,30 +3592,40 @@
         <h2>${r.name}</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
-          <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${(r.madeBy && r.madeBy[currentViewer]) || 0})</button>
+          ${IS_READ_ONLY ? '' : `<button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${(r.madeBy && r.madeBy[currentViewer]) || 0})</button>`}
           <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
-          <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
+          ${IS_READ_ONLY ? '' : `<button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>`}
           <button id="detailWakeBtn" class="btn ${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'active' : ''}" onclick="toggleWakeLock()">${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'Screen Awake' : 'Keep Awake'}</button>
-          <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
-          <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>
+          ${IS_READ_ONLY ? '' : `<button class="btn" onclick="openEditModal('${r.id}')">Edit</button>`}
+          ${IS_READ_ONLY ? '' : `<button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>`}
         </div>
       </div>
       <div class="detail-body-pad">
 
-      <!-- Per-Person Family Ratings -->
-      <div class="ratings-panel">
-        ${FAMILY_MEMBERS.map(person => {
-          const val = Number((r.ratings && r.ratings[person]) || 0);
-          return `
-            <div class="rating-row">
-              <strong>${person}'s rating</strong>
+      <!-- Rating Summary + Own Profile Only -->
+      ${(() => {
+        const vals = Object.values(r.ratings || {}).map(Number).filter(n => n > 0);
+        const count = vals.length;
+        const avg = count ? (vals.reduce((a, b) => a + b, 0) / count).toFixed(1).replace(/\.0$/, '') : 0;
+        const summaryHtml = count === 0
+          ? `<div class="ratings-summary-text">${IS_READ_ONLY ? 'No ratings yet' : 'Be the first to rate this'}</div>`
+          : `<div class="ratings-summary-text"><strong>★ ${avg} / 5</strong><span>(${count} ${count === 1 ? 'rating' : 'ratings'})</span></div>`;
+        if (IS_READ_ONLY) {
+          return `<div class="ratings-summary-panel">${summaryHtml}</div>`;
+        }
+        const myVal = Number((r.ratings && r.ratings[currentViewer]) || 0);
+        return `
+          <div class="ratings-summary-panel">
+            ${summaryHtml}
+            <div class="my-rating-block">
+              <strong>Your rating</strong>
               <span class="stars">
-                ${[1,2,3,4,5].map(s => `<span class="${s <= val ? 'active' : ''}" onclick="rate('${r.id}', '${person}', ${s})">★</span>`).join('')}
+                ${[1,2,3,4,5].map(st => `<span class="${st <= myVal ? 'active' : ''}" onclick="rate('${r.id}', '${currentViewer}', ${st})">★</span>`).join('')}
               </span>
             </div>
-          `;
-        }).join('')}
-      </div>
+          </div>
+        `;
+      })()}
 
       <div style="display:flex; align-items:center; gap:6px; margin:16px 0 8px;">
         <strong>Ingredients</strong>
@@ -3593,7 +3650,9 @@
       <div style="border-top:1px solid var(--border); padding-top:12px;">
         <label style="font-weight:700; font-size:0.84rem;">Chef's Notes</label>
         <span id="notes-status-${r.id}" class="notes-status"></span>
-        <textarea style="width:100%; min-height:64px; margin-top:6px; padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" onchange="saveRecipeNotes('${r.id}', this.value)">${r.notes || ''}</textarea>
+        ${IS_READ_ONLY
+          ? `<p style="margin:6px 0 0; color:#d4d4d4; white-space:pre-wrap;">${r.notes || 'No notes yet.'}</p>`
+          : `<textarea style="width:100%; min-height:64px; margin-top:6px; padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" onchange="saveRecipeNotes('${r.id}', this.value)">${r.notes || ''}</textarea>`}
       </div>
       ${suggestedSides.length ? `
         <div style="border-top:1px solid var(--border); margin-top:18px; padding-top:14px;">
@@ -3605,7 +3664,7 @@
                 <div class="side-rec-card" style="--card-accent:${getCategoryColor(s.category)};" onclick="openDetailModal('${s.id}')">
                   <div>
                     <div class="mini-rec-title">${s.name}</div>
-                    <div class="mini-rec-meta">${s.owner}'s · ${s.category}</div>
+                    <div class="mini-rec-meta">${IS_READ_ONLY ? s.category : `${s.owner}'s · ${s.category}`}</div>
                   </div>
                   <button type="button" class="side-rec-btn ${sPlanned ? 'active' : ''}" onclick="event.stopPropagation(); toggleNextUp('${s.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${sPlanned ? '✓ Shopping List' : '+ Shopping List'}</button>
                 </div>
@@ -3621,7 +3680,7 @@
             ${moreLike.map(m => `
               <div class="mini-rec-card" style="--card-accent:${getCategoryColor(m.category)};" onclick="openDetailModal('${m.id}')">
                 <div class="mini-rec-title">${m.name}</div>
-                <div class="mini-rec-meta">${m.owner}'s · ${m.category}</div>
+                <div class="mini-rec-meta">${IS_READ_ONLY ? m.category : `${m.owner}'s · ${m.category}`}</div>
               </div>
             `).join('')}
           </div>
@@ -3637,6 +3696,8 @@
   }
 
   function rate(id, person, stars) {
+    if (IS_READ_ONLY) return;
+    if (person !== currentViewer) return;
     const r = db.find(x => x.id === String(id));
     if (!r) return;
     if (!r.ratings) r.ratings = {};
