@@ -2140,7 +2140,7 @@
         </div>
       </div>
 
-    <div id="jsonTabPanel" style="display:none;">
+      <div id="jsonTabPanel" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#222; border:1px solid #333; border-radius:8px; padding:10px 12px;">
           <span style="font-size:0.82rem; color:#d4d4d4;">Need ChatGPT or Gemini to format a recipe?</span>
           <button type="button" class="btn" id="copyPromptBtn" style="font-size:0.78rem; padding:5px 10px;" onclick="copyAiPrompt()">Copy AI Prompt</button>
@@ -2714,7 +2714,12 @@
               servings: c[13] || '',
               image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : '',
               savedBy: c[15] ? c[15].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
-              madeBy: parseMadeBy(c[16])
+              madeBy: (() => {
+                const parsed = parseMadeBy(c[16]);
+                const total = parseInt(c[8], 10) || 0;
+                if (Object.keys(parsed).length === 0 && total > 0) parsed["Paul"] = total;
+                return parsed;
+              })()
             });
           }
         }
@@ -3328,7 +3333,7 @@
         <h2>${r.name}</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
-         <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${(r.madeBy && r.madeBy[currentViewer]) || 0})</button>
+          <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${(r.madeBy && r.madeBy[currentViewer]) || 0})</button>
           <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
           <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn ${wakeLock ? 'active' : ''}" onclick="toggleWakeLock(); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${wakeLock ? 'Screen Awake' : 'Keep Awake'}</button>
@@ -3429,7 +3434,7 @@
     apiPost({ action: 'rate', id: r.id, user: person, rating: stars }).catch(console.error);
   }
 
- function logMade(id) {
+  function logMade(id) {
     const btn = document.getElementById(`made-btn-${id}`);
     const r = db.find(x => x.id === String(id));
     const myCount = (r && r.madeBy && Number(r.madeBy[currentViewer] || 0)) || 0;
@@ -3453,17 +3458,6 @@
       }
     }).catch(() => {
       if (btn) { btn.textContent = `I Made This (${myCount})`; btn.disabled = false; }
-      alert('Network error — could not log that cook. Check your connection and try again.');
-    });
-  }
-        render();
-        if (currentDetailId === String(id)) renderDetailContent(r);
-      } else {
-        if (btn) { btn.textContent = `I Made This (${r ? r.timesMade : 0})`; btn.disabled = false; }
-        alert('Could not log cook: ' + (data.message || 'Unknown error'));
-      }
-    }).catch(() => {
-      if (btn) { btn.textContent = `I Made This (${r ? r.timesMade : 0})`; btn.disabled = false; }
       alert('Network error — could not log that cook. Check your connection and try again.');
     });
   }
@@ -3614,7 +3608,8 @@
       else alert('Error: ' + (data.message || 'Unknown'));
     });
   }
-function copyAiPrompt() {
+
+  function copyAiPrompt() {
     const ownerName = currentViewer || 'Paul';
     const prompt = `Convert the recipe below into a single valid JSON object for my recipe app. Output ONLY the raw JSON (no intro, no explanation).
 
@@ -3656,6 +3651,7 @@ Recipe to convert:
       alert('Could not auto-copy on this browser. Make sure you are on HTTPS.');
     });
   }
+
   function submitJsonRecipe() {
     let raw = document.getElementById('recipeInput').value.trim()
       .replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
