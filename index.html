@@ -3363,10 +3363,19 @@
     });
     if (!wanted.size) return [];
 
+    const sideCatRegex = /\b(side|sides|bread|breads|baking|baked|flatbread|naan|salad|salads|dip|dips|sauce|sauces|accompaniment|chutney|raita|slaw)\b/i;
     return db.filter(x => {
       if (x.id === r.id) return false;
       if (!showHidden && isHiddenForUser(x.id)) return false;
-      const xText = (x.name + ' ' + x.category + ' ' + x.tags.join(' ')).toLowerCase();
+      const xName = x.name.toLowerCase();
+      const xCat = (x.category || '').toLowerCase();
+      const xTags = x.tags.join(' ').toLowerCase();
+      // Always allow explicit "Pairs: ..." matches by name or tag
+      if (explicit.length && explicit.some(e => xName.includes(e) || xTags.includes(e))) return true;
+      // Otherwise require the candidate to actually be in a bread/side/salad/dip/sauce category
+      const isSideItem = sideCatRegex.test(xCat) || sideCatRegex.test(xTags);
+      if (!isSideItem) return false;
+      const xText = xName + ' ' + xCat + ' ' + xTags;
       return [...wanted].some(w => xText.includes(w));
     }).slice(0, 4);
   }
@@ -3397,8 +3406,10 @@
       : `background: linear-gradient(135deg, ${accent}55 0%, #1d1d1d 65%, #181818 100%);`;
     const rTags = new Set(r.tags.map(norm));
     const suggestedSides = getSuggestedSides(r);
+    const sideIds = new Set(suggestedSides.map(s => String(s.id)));
     const moreLike = db.filter(x => {
       if (x.id === r.id) return false;
+      if (sideIds.has(String(x.id))) return false;
       if (!showHidden && isHiddenForUser(x.id)) return false;
       return x.category === r.category || x.tags.some(t => rTags.has(norm(t)));
     }).slice(0, 4);
