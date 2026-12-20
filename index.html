@@ -1549,6 +1549,46 @@
       cursor: not-allowed;
     }
 
+    /* Cook Mode Spotify Hybrid Drawer */
+    .cook-music-drawer {
+      display: none;
+      margin: 10px 0 6px;
+      background: #141414;
+      border: 1px solid #2b2b2b;
+      border-radius: 12px;
+      padding: 10px;
+      gap: 8px;
+      flex-direction: column;
+    }
+    .cook-music-drawer.open {
+      display: flex;
+    }
+    .cook-music-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: #d4d4d4;
+    }
+    .cook-music-link {
+      color: #1db954;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+    .cook-music-link:hover {
+      text-decoration: underline;
+    }
+    .cook-music-drawer iframe {
+      width: 100%;
+      height: 152px;
+      border: 0;
+      border-radius: 10px;
+      background: #000;
+    }
+
     /* Tonight's Roulette Modal */
     .roulette-controls {
       display: grid;
@@ -2234,11 +2274,19 @@
     <div class="cook-topbar">
       <h2 class="cook-title" id="cookTitle">Cook Mode</h2>
       <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn" id="cookMusicBtn" onclick="toggleCookMusic()">Music</button>
         <button class="btn" id="cookWakeBtn" onclick="toggleWakeLock(); syncCookWakeBtn()">Keep Awake</button>
         <button class="btn" onclick="closeCookMode()">Exit</button>
       </div>
     </div>
     <div class="cook-progress-wrap"><div class="cook-progress-bar" id="cookProgressBar"></div></div>
+    <div class="cook-music-drawer" id="cookMusicDrawer">
+      <div class="cook-music-header">
+        <strong>what is the cooking in the kitchen boy</strong>
+        <a class="cook-music-link" href="https://open.spotify.com/playlist/4lo1jvuQMldanIbyYNyy9h" target="_blank" rel="noopener">Open in Spotify App ↗</a>
+      </div>
+      <div id="cookSpotifyFrameWrap"></div>
+    </div>
     <div class="cook-stage">
       <div class="cook-step-label" id="cookStepLabel">Step 1</div>
       <div class="cook-step-text" id="cookStepText"></div>
@@ -3997,6 +4045,18 @@ Recipe to convert:
         osc.stop(ctx.currentTime + offset + 0.17);
       });
     } catch (e) {}
+  }
+
+  function toggleCookMusic() {
+    const drawer = document.getElementById('cookMusicDrawer');
+    const btn = document.getElementById('cookMusicBtn');
+    const wrap = document.getElementById('cookSpotifyFrameWrap');
+    if (!drawer || !btn || !wrap) return;
+    const isOpen = drawer.classList.toggle('open');
+    btn.classList.toggle('active', isOpen);
+    if (isOpen && !wrap.innerHTML.trim()) {
+      wrap.innerHTML = '<iframe src="https://open.spotify.com/embed/playlist/4lo1jvuQMldanIbyYNyy9h?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify Kitchen Playlist"></iframe>';
+    }
   }
 
   function closeCookMode() {
