@@ -1953,24 +1953,30 @@
     .guide-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin: 14px 0 6px;
+      gap: 10px;
+      margin: 16px 0 6px;
+      text-align: left;
     }
     .guide-item {
       background: #222;
       border: 1px solid #333;
       border-left: 3px solid #e50914;
       border-radius: 6px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       font-size: 0.9rem;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #d4d4d4;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .guide-item strong {
-      display: block;
       color: #fff;
       font-size: 0.95rem;
-      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+    .guide-item > span {
+      display: block;
     }
     #guideModal {
       z-index: 6000;
@@ -2204,31 +2210,39 @@
       <div class="guide-list">
         <div class="guide-item">
           <strong>Pick your profile</strong>
-          Tap your name to see your own saved recipes (<em>My List</em>) and rate dishes under your name. Tap <em>Browse all recipes</em> to see the whole family cookbook.
+          <span>Tap your name to keep your own <em>My List</em>, <em>Continue Cooking</em> row, and star ratings tied to you. You can still browse everyone's recipes from the main screen.</span>
+        </div>
+        <div class="guide-item">
+          <strong>Filter &amp; browse</strong>
+          <span>Use <strong>Categories ▾</strong> to jump straight to a section, or the <strong>Submitted by</strong> dropdown to view recipes added by a specific person without switching profiles.</span>
+        </div>
+        <div class="guide-item">
+          <strong>Family activity rows</strong>
+          <span>Scroll past <em>My List</em> to see <em>What [Name] has been cooking</em> rows for a quick look at what everyone else has been making or rating recently.</span>
         </div>
         <div class="guide-item">
           <strong>Save recipes to My List</strong>
-          Tap <strong>+ My List</strong> on any recipe card to bookmark it to your own kitchen for later.
+          <span>Tap <strong>+ My List</strong> on any recipe card to bookmark it for yourself.</span>
         </div>
         <div class="guide-item">
           <strong>Build a Shopping List</strong>
-          Tap the <strong>shopping basket icon</strong> in the top-right corner of any card to chuck its ingredients into the collapsible Shopping List bar at the top of the screen.
+          <span>Tap the <strong>shopping basket icon</strong> in the top-right corner of any card to chuck its ingredients into the collapsible Shopping List bar at the top of the screen.</span>
         </div>
         <div class="guide-item">
           <strong>Pairs With (Sides)</strong>
-          Open a recipe and scroll down past the method—it suggests matching sides (like naan for curries) with a quick <strong>+ Shopping List</strong> button on each.
+          <span>Open a recipe and scroll past the method to see matching sides (like naan for curries), each with a quick <strong>+ Shopping List</strong> button.</span>
         </div>
         <div class="guide-item">
           <strong>Cook Mode &amp; timers</strong>
-          Hit <strong>▶ Cook Mode</strong> inside any recipe for big step-by-step instructions. Any time mentioned in a step (like "15 mins") turns into a clickable countdown timer.
+          <span>Hit <strong>▶ Cook Mode</strong> inside any recipe for big step-by-step instructions. Any time mentioned in a step (like "15 mins") turns into a clickable countdown timer.</span>
         </div>
         <div class="guide-item">
           <strong>Tonight's Roulette</strong>
-          Not sure what to make? Hit <strong>Tonight's Roulette</strong>, set a max time or fridge ingredient, and spin up three random contenders.
+          <span>Not sure what to make? Hit <strong>Tonight's Roulette</strong>, set a max time or fridge ingredient, and spin up three random contenders.</span>
         </div>
         <div class="guide-item">
           <strong>Add new recipes</strong>
-          Tap <strong>+ Add Recipe</strong> to type one in, import from a recipe website URL, or paste JSON.
+          <span>Tap <strong>+ Add Recipe</strong> to type one in, import from a recipe website URL, or paste JSON.</span>
         </div>
       </div>
       <div style="display:flex; justify-content:flex-end; margin-top:16px;">
@@ -2363,7 +2377,7 @@
   function toggleSaveRecipe(id) {
     const s = String(id);
     const r = db.find(x => x.id === s);
-    const targetUser = (activeOwner !== 'All') ? activeOwner : currentViewer;
+    const targetUser = currentViewer;
     if (!savedMap[targetUser]) savedMap[targetUser] = [];
     const localIdx = savedMap[targetUser].indexOf(s);
     const currentlySaved = isSavedByUser(s, targetUser);
@@ -2456,8 +2470,8 @@
     } else {
       currentViewer = person;
       localStorage.setItem('currentViewer', person);
-      activeOwner = person;
-      localStorage.setItem('activeOwner', person);
+      activeOwner = 'All';
+      localStorage.setItem('activeOwner', 'All');
     }
     const btn = document.getElementById('switchProfileBtn');
     if (btn) btn.textContent = person === 'All' ? 'All Profiles' : `Profile: ${person}`;
@@ -2487,14 +2501,14 @@
 
   function renderFamilyBar() {
     const bar = document.getElementById('family-bar');
-    const tabs = ['All', ...FAMILY_MEMBERS].map(m => {
-      const label = m === 'All' ? 'All recipes' : `${m}'s Kitchen`;
-      return `<button class="family-tab ${activeOwner === m ? 'active' : ''}" onclick="setOwner('${m}')">${label}</button>`;
-    }).join('');
     const catBtn = `<button class="cat-pill-btn" onclick="openCategoriesOverlay()">Categories <span class="caret">▾</span></button>`;
-    bar.innerHTML = catBtn + tabs;
-    document.getElementById('page-title').textContent =
-      activeOwner === 'All' ? 'Cookbook Galbraith' : `${activeOwner}'s Kitchen`;
+    const submittedOptions = ['All', ...FAMILY_MEMBERS].map(m => {
+      const label = m === 'All' ? 'Submitted by: Everyone' : `Submitted by: ${m}`;
+      return `<option value="${m}" ${activeOwner === m ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+    const submittedSelect = `<select class="cat-pill-btn" style="appearance:auto; -webkit-appearance:auto; background-color:#1f1f1f;" onchange="setOwner(this.value)" aria-label="Filter by who submitted the recipe">${submittedOptions}</select>`;
+    bar.innerHTML = catBtn + submittedSelect;
+    document.getElementById('page-title').textContent = 'Cookbook Galbraith';
   }
 
   function openCategoriesOverlay() {
@@ -2707,9 +2721,7 @@
     return db.filter(r => {
       if (!showHidden && isHiddenForUser(r.id)) return false;
       if (activeOwner !== 'All') {
-        const isOwner = r.owner.toLowerCase() === activeOwner.toLowerCase();
-        const isSaved = isSavedByUser(r.id, activeOwner);
-        if (!isOwner && !isSaved) return false;
+        if (r.owner.toLowerCase() !== activeOwner.toLowerCase()) return false;
       }
       const mq = !q ||
         r.name.toLowerCase().includes(q) ||
@@ -2830,7 +2842,7 @@
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
-          <button class="btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? '✓ My List' : '+ My List'}</button>
+          <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn" style="font-size:0.76rem; padding:4px 9px;" onclick="openDetailModal('${r.id}')">▶ Cook</button>
         </div>
       </div>
@@ -2995,9 +3007,8 @@
     // Dedicated "Recently Added" row (last 8 recipes added to the sheet, newest first)
     const recentRecipes = visibleDb.slice(-8).reverse();
 
-    // "My List" row (bookmarked recipes via the corner icon)
-    const targetKitchen = activeOwner !== 'All' ? activeOwner : currentViewer;
-    const myListRecipes = visibleDb.filter(r => isSavedByUser(r.id, targetKitchen));
+    // "My List" row (bookmarked recipes for the active profile)
+    const myListRecipes = visibleDb.filter(r => isSavedByUser(r.id, currentViewer));
     const myListRowHtml = myListRecipes.length ? `
       <div class="carousel-section">
         <div class="carousel-header">
@@ -3085,7 +3096,37 @@
       </div>
     ` : '';
 
-    const rowsHtml = heroHtml + continueRowHtml + myListRowHtml + becauseRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
+    // "What ___ has been cooking" dynamic rows for other family members
+    const otherMembers = FAMILY_MEMBERS.filter(m => m.toLowerCase() !== currentViewer.toLowerCase());
+    const familyCookingRowsHtml = (activeOwner === 'All' ? otherMembers : []).map(member => {
+      const mRecipes = db
+        .filter(r => {
+          if (!showHidden && isHiddenForUser(r.id)) return false;
+          const isOwner = r.owner.toLowerCase() === member.toLowerCase();
+          const hasRated = r.ratings && Number(r.ratings[member] || 0) > 0;
+          return isOwner || hasRated;
+        })
+        .sort((a, b) => {
+          const lm = (b.lastMade || '').localeCompare(a.lastMade || '');
+          if (lm !== 0) return lm;
+          return getAverageRating(b) - getAverageRating(a) || b.timesMade - a.timesMade;
+        })
+        .slice(0, 8);
+      if (!mRecipes.length) return '';
+      return `
+        <div class="carousel-section">
+          <div class="carousel-header">
+            <h2>What ${member} has been cooking</h2>
+            <span class="carousel-count">${mRecipes.length} recipes · scroll →</span>
+          </div>
+          <div class="carousel-track">
+            ${mRecipes.map(renderCard).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const rowsHtml = heroHtml + continueRowHtml + myListRowHtml + familyCookingRowsHtml + becauseRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
       const matches = db.filter(r => {
         if (!showHidden && isHiddenForUser(r.id)) return false;
         return r.tags.some(rt => norm(rt) === tag.key);
@@ -3267,7 +3308,7 @@
           <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
           <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
           <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
-          <button class="btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? '✓ My List' : '+ My List'}</button>
+          <button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn ${wakeLock ? 'active' : ''}" onclick="toggleWakeLock(); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${wakeLock ? 'Screen Awake' : 'Keep Awake'}</button>
           <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
           <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>
