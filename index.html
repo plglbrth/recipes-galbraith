@@ -1981,9 +1981,44 @@
     #guideModal {
       z-index: 6000;
     }
+    /* Netflix-style Splash Logo */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #141414;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #splashScreen.show {
+      display: flex;
+      animation: splashFadeOut 1.35s ease forwards;
+    }
+    .splash-logo {
+      font-family: "Bebas Neue", "Inter", sans-serif;
+      font-size: clamp(2.8rem, 10vw, 5.5rem);
+      letter-spacing: 0.08em;
+      color: #e50914;
+      text-transform: uppercase;
+      text-shadow: 0 0 36px rgba(229, 9, 20, 0.55);
+      animation: splashZoom 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashZoom {
+      0%   { opacity: 0; transform: scale(0.78); letter-spacing: 0.02em; }
+      35%  { opacity: 1; transform: scale(1); letter-spacing: 0.08em; }
+      75%  { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.45); letter-spacing: 0.14em; }
+    }
+    @keyframes splashFadeOut {
+      0%, 72% { opacity: 1; }
+      100%    { opacity: 0; visibility: hidden; }
+    }
   </style>
 </head>
 <body>
+  <div id="splashScreen"><div class="splash-logo">Cookbook Galbraith</div></div>
   <!-- Netflix-style Profile Gate -->
   <div id="profileGate">
     <h1 class="gate-brand">Cookbook Galbraith</h1>
@@ -2489,6 +2524,14 @@
     const btn = document.getElementById('switchProfileBtn');
     if (btn) btn.textContent = person === 'All' ? 'All Profiles' : `Profile: ${person}`;
     document.getElementById('profileGate').classList.add('hidden');
+    function playSplash() {
+    const el = document.getElementById('splashScreen');
+    if (!el) return;
+    el.classList.remove('show');
+    void el.offsetWidth; // restart animation cleanly
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1400);
+  }
     localStorage.setItem('profilePicked', '1');
     renderFamilyBar();
     render();
