@@ -1981,6 +1981,7 @@
     #guideModal {
       z-index: 6000;
     }
+
     /* Netflix-style Splash Logo */
     #splashScreen {
       position: fixed;
@@ -1988,6 +1989,8 @@
       z-index: 9999;
       background: #141414;
       display: none;
+      flex-direction: column;
+      gap: 14px;
       align-items: center;
       justify-content: center;
       pointer-events: none;
@@ -1996,29 +1999,62 @@
       display: flex;
       animation: splashFadeOut 1.35s ease forwards;
     }
+    .splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: splashZoom 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 0 40px rgba(229, 9, 20, 0.45);
+    }
     .splash-logo {
       font-family: "Bebas Neue", "Inter", sans-serif;
-      font-size: clamp(2.8rem, 10vw, 5.5rem);
+      font-size: clamp(2.4rem, 9vw, 4.8rem);
       letter-spacing: 0.08em;
       color: #e50914;
       text-transform: uppercase;
       text-shadow: 0 0 36px rgba(229, 9, 20, 0.55);
-      animation: splashZoom 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      line-height: 1;
     }
     @keyframes splashZoom {
-      0%   { opacity: 0; transform: scale(0.78); letter-spacing: 0.02em; }
-      35%  { opacity: 1; transform: scale(1); letter-spacing: 0.08em; }
+      0%   { opacity: 0; transform: scale(0.78); }
+      35%  { opacity: 1; transform: scale(1); }
       75%  { opacity: 1; transform: scale(1.06); }
-      100% { opacity: 0; transform: scale(1.45); letter-spacing: 0.14em; }
+      100% { opacity: 0; transform: scale(1.38); }
     }
     @keyframes splashFadeOut {
       0%, 72% { opacity: 1; }
       100%    { opacity: 0; visibility: hidden; }
     }
+
+    /* Subtle top-bar logo mark */
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
-  <div id="splashScreen"><div class="splash-logo">Cookbook Galbraith</div></div>
+  <div id="splashScreen">
+    <div class="splash-inner">
+      <img src="logo.png" alt="Cookbook Galbraith" class="splash-img" onerror="this.src='icon.png'; this.onerror=null;">
+      <div class="splash-logo">Cookbook Galbraith</div>
+    </div>
+  </div>
   <!-- Netflix-style Profile Gate -->
   <div id="profileGate">
     <h1 class="gate-brand">Cookbook Galbraith</h1>
@@ -2049,7 +2085,10 @@
   <div class="app-shell">
     <div class="topbar">
       <div class="brand">
-        <h1 id="page-title">Cookbook Galbraith</h1>
+        <div class="brand-row">
+          <img src="logo.png" alt="" class="brand-logo" onerror="this.src='icon.png'; this.onerror=null;">
+          <h1 id="page-title">Cookbook Galbraith</h1>
+        </div>
         <span>Shared kitchen &amp; meal planner</span>
       </div>
       <div class="action-group">
@@ -2511,7 +2550,7 @@
     }).join('');
   }
 
- function selectProfile(person) {
+  function selectProfile(person) {
     if (person === 'All') {
       activeOwner = 'All';
       localStorage.setItem('activeOwner', 'All');
@@ -2534,7 +2573,7 @@
     const el = document.getElementById('splashScreen');
     if (!el) return;
     el.classList.remove('show');
-    void el.offsetWidth; // restart animation cleanly
+    void el.offsetWidth;
     el.classList.add('show');
     setTimeout(() => el.classList.remove('show'), 1400);
   }
