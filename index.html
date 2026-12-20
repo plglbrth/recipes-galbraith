@@ -1941,6 +1941,40 @@
       border-color: #e50914;
       color: #fff;
     }
+
+    /* === v20: HOW TO USE GUIDE === */
+    .gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 6px;
+    }
+    .guide-item {
+      background: #222;
+      border: 1px solid #333;
+      border-left: 3px solid #e50914;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #d4d4d4;
+    }
+    .guide-item strong {
+      display: block;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+    #guideModal {
+      z-index: 6000;
+    }
   </style>
 </head>
 <body>
@@ -1966,7 +2000,10 @@
         <span class="profile-name">Dad</span>
       </button>
     </div>
-    <button class="gate-all-btn" onclick="selectProfile('All')">Browse all recipes</button>
+    <div class="gate-actions">
+      <button class="gate-all-btn" onclick="selectProfile('All')">Browse all recipes</button>
+      <button class="gate-all-btn" onclick="openGuideModal()">How to use this</button>
+    </div>
   </div>
   <div class="app-shell">
     <div class="topbar">
@@ -2155,6 +2192,48 @@
         <button class="btn" onclick="document.getElementById('r-maxTime').value='any'; document.getElementById('r-keyword').value=''; spinRoulette();">Clear Filters</button>
       </div>
       <div id="rouletteResults"></div>
+    </div>
+  </div>
+
+  <!-- Quick Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this) closeGuideModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeGuideModal()">×</button>
+      <h2 style="margin:0 0 4px; font-family:'Bebas Neue','Inter',sans-serif; font-size:2rem; letter-spacing:0.04em; color:#e50914;">How to use this</h2>
+      <p style="margin:0; font-size:0.88rem; color:#b3b3b3;">The quick rundown so you can get cooking without faffing about.</p>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>Pick your profile</strong>
+          Tap your name to see your own saved recipes (<em>My List</em>) and rate dishes under your name. Tap <em>Browse all recipes</em> to see the whole family cookbook.
+        </div>
+        <div class="guide-item">
+          <strong>Save recipes to My List</strong>
+          Tap <strong>+ My List</strong> on any recipe card to bookmark it to your own kitchen for later.
+        </div>
+        <div class="guide-item">
+          <strong>Build a Shopping List</strong>
+          Tap the <strong>shopping basket icon</strong> in the top-right corner of any card to chuck its ingredients into the collapsible Shopping List bar at the top of the screen.
+        </div>
+        <div class="guide-item">
+          <strong>Pairs With (Sides)</strong>
+          Open a recipe and scroll down past the method—it suggests matching sides (like naan for curries) with a quick <strong>+ Shopping List</strong> button on each.
+        </div>
+        <div class="guide-item">
+          <strong>Cook Mode &amp; timers</strong>
+          Hit <strong>▶ Cook Mode</strong> inside any recipe for big step-by-step instructions. Any time mentioned in a step (like "15 mins") turns into a clickable countdown timer.
+        </div>
+        <div class="guide-item">
+          <strong>Tonight's Roulette</strong>
+          Not sure what to make? Hit <strong>Tonight's Roulette</strong>, set a max time or fridge ingredient, and spin up three random contenders.
+        </div>
+        <div class="guide-item">
+          <strong>Add new recipes</strong>
+          Tap <strong>+ Add Recipe</strong> to type one in, import from a recipe website URL, or paste JSON.
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+        <button class="btn primary" onclick="closeGuideModal()">Got it</button>
+      </div>
     </div>
   </div>
 
@@ -3730,6 +3809,13 @@
     const dx = e.changedTouches[0].screenX - cookTouchStartX;
     if (Math.abs(dx) > 65) cookStepMove(dx < 0 ? 1 : -1);
   }, { passive: true });
+
+  function openGuideModal() {
+    document.getElementById('guideModal').style.display = 'flex';
+  }
+  function closeGuideModal() {
+    document.getElementById('guideModal').style.display = 'none';
+  }
 
   initUI();
   fetchRecipes();
