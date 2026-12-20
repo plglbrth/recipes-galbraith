@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Food for Galbraiths</title>
+  <title>Galbraiths Cookbook</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#141414">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Food for Galbraiths">
+  <meta name="apple-mobile-web-app-title" content="Galbraiths Cookbook">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1844,7 +1844,7 @@
 <body>
   <!-- Netflix-style Profile Gate -->
   <div id="profileGate">
-    <h1 class="gate-brand">Food for Galbraiths</h1>
+    <h1 class="gate-brand">Galbraiths Cookbook</h1>
     <p class="gate-subtitle">Who's cooking tonight?</p>
     <div class="profile-grid" id="profileGrid">
       <button class="profile-card" onclick="selectProfile('Paul')">
@@ -1869,7 +1869,7 @@
   <div class="app-shell">
     <div class="topbar">
       <div class="brand">
-        <h1 id="page-title">Food for Galbraiths</h1>
+        <h1 id="page-title">Galbraiths Cookbook</h1>
         <span>Shared kitchen &amp; meal planner</span>
       </div>
       <div class="action-group">
@@ -2282,13 +2282,13 @@
   function renderFamilyBar() {
     const bar = document.getElementById('family-bar');
     const tabs = ['All', ...FAMILY_MEMBERS].map(m => {
-      const label = m === 'All' ? 'Food for Galbraiths' : `${m}'s Kitchen`;
+      const label = m === 'All' ? 'All recipes' : `${m}'s Kitchen`;
       return `<button class="family-tab ${activeOwner === m ? 'active' : ''}" onclick="setOwner('${m}')">${label}</button>`;
     }).join('');
     const catBtn = `<button class="cat-pill-btn" onclick="openCategoriesOverlay()">Categories <span class="caret">▾</span></button>`;
     bar.innerHTML = catBtn + tabs;
     document.getElementById('page-title').textContent =
-      activeOwner === 'All' ? 'Food for Galbraiths' : `${activeOwner}'s Kitchen`;
+      activeOwner === 'All' ? 'Everyone' : `${activeOwner}'s Kitchen`;
   }
 
   function openCategoriesOverlay() {
