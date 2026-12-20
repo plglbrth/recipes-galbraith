@@ -1122,8 +1122,8 @@
       font-size: 6.5rem;
       line-height: 0.8;
       color: #141414;
-      -webkit-text-stroke: 2.5px #888;
-      margin-right: 4px;
+      -webkit-text-stroke: 2.5px #666;
+      margin-right: -18px;
       z-index: 1;
       user-select: none;
       letter-spacing: -0.04em;
@@ -1184,7 +1184,7 @@
     @media (max-width: 640px) {
       .hero-billboard { padding: 26px 18px 22px; }
       .hero-billboard::before { font-size: 5.5rem; }
-      .top10-rank { font-size: 5rem; margin-right: 2px; }
+      .top10-rank { font-size: 5rem; margin-right: -14px; }
       .top10-item .recipe-card { width: 72vw; max-width: 240px; }
     }
 
@@ -3349,13 +3349,14 @@
     });
 
     if (explicit.length) {
-      return db.filter(x => {
-        if (x.id === r.id) return false;
-        if (!showHidden && isHiddenForUser(x.id)) return false;
-        const xName = x.name.toLowerCase();
-        const xTags = x.tags.join(' ').toLowerCase();
-        return explicit.some(e => xName.includes(e) || xTags.includes(e));
-      }).slice(0, 4);
+      return explicit.map(e => {
+        return db.find(x => {
+          if (x.id === r.id) return false;
+          if (!showHidden && isHiddenForUser(x.id)) return false;
+          const xName = x.name.toLowerCase();
+          return xName === e || xName.includes(e);
+        });
+      }).filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 4);
     }
 
     // Fallback for recipes without explicit "Pairs:" tags
