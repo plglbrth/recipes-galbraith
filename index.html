@@ -3565,12 +3565,26 @@
     const rTags = new Set(r.tags.map(norm));
     const suggestedSides = getSuggestedSides(r);
     const sideIds = new Set(suggestedSides.map(s => String(s.id)));
-    const moreLike = db.filter(x => {
-      if (x.id === r.id) return false;
-      if (sideIds.has(String(x.id))) return false;
-      if (!showHidden && isHiddenForUser(x.id)) return false;
-      return x.category === r.category || x.tags.some(t => rTags.has(norm(t)));
-    }).slice(0, 4);
+ const GENERIC_TAGS = new Set([
+  'featured', 'spotlight', 'quick', 'easy', 'dinner', 'lunch',
+  'high protein', 'one pan', 'weeknight', 'healthy', 'meal prep', 'banger'
+]);
+
+const moreLike = db
+  .filter(x => x.id !== r.id && !sideIds.has(String(x.id)) && (showHidden || !isHiddenForUser(x.id)))
+  .map(x => {
+    let score = 0;
+    if (x.category === r.category) score += 4;
+    x.tags.forEach(t => {
+      const nt = norm(t);
+      if (rTags.has(nt) && !GENERIC_TAGS.has(nt)) score += 2;
+    });
+    return { recipe: x, score, tie: Math.random() };
+  })
+  .filter(item => item.score > 0)
+  .sort((a, b) => b.score - a.score || b.tie - a.tie)
+  .slice(0, 4)
+  .map(item => item.recipe);
 
     document.getElementById('detailContent').innerHTML = `
       <div class="detail-hero-banner ${r.image ? 'has-image' : ''}" style="${bannerStyle}">
