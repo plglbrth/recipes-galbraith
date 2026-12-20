@@ -3339,7 +3339,25 @@
     });
   }
 
-  function getSuggestedSides(r) {
+function getSuggestedSides(r) {
+    // Check explicit "Pairs: X" tags first — if present, return ONLY those
+    const explicit = [];
+    r.tags.forEach(t => {
+      const m = t.match(/^pairs\s*:\s*(.+)$/i);
+      if (m) explicit.push(m[1].trim().toLowerCase());
+    });
+
+    if (explicit.length) {
+      return db.filter(x => {
+        if (x.id === r.id) return false;
+        if (!showHidden && isHiddenForUser(x.id)) return false;
+        const xName = x.name.toLowerCase();
+        const xTags = x.tags.join(' ').toLowerCase();
+        return explicit.some(e => xName.includes(e) || xTags.includes(e));
+      }).slice(0, 4);
+    }
+
+    // Fallback for recipes without explicit "Pairs:" tags
     const haystack = (r.name + ' ' + r.category + ' ' + r.tags.join(' ')).toLowerCase();
     const isSideRule = [
       { match: /curry|tikka|masala|dhal|dal|korma|balti|jalfrezi|biryani|indian|bhaji|saag/, sides: ['naan', 'flatbread', 'rice', 'pilau', 'raita', 'bhaji', 'poppadom', 'chutney', 'samosa', 'side'] },
@@ -3350,14 +3368,7 @@
       { match: /taco|fajita|burrito|enchilada|mexican|quesadilla/, sides: ['rice', 'salsa', 'guacamole', 'slaw', 'corn', 'beans', 'flatbread', 'side'] }
     ];
 
-    // Check explicit "Pairs: X" tags first
-    const explicit = [];
-    r.tags.forEach(t => {
-      const m = t.match(/^pairs\s*:\s*(.+)$/i);
-      if (m) explicit.push(m[1].trim().toLowerCase());
-    });
-
-    const wanted = new Set(explicit);
+    const wanted = new Set();
     isSideRule.forEach(rule => {
       if (rule.match.test(haystack)) rule.sides.forEach(s => wanted.add(s));
     });
@@ -3367,14 +3378,9 @@
     return db.filter(x => {
       if (x.id === r.id) return false;
       if (!showHidden && isHiddenForUser(x.id)) return false;
-      const xName = x.name.toLowerCase();
       const xCat = (x.category || '').toLowerCase();
-      const xTags = x.tags.join(' ').toLowerCase();
-      // Always allow explicit "Pairs: ..." matches by name or tag
-      if (explicit.length && explicit.some(e => xName.includes(e) || xTags.includes(e))) return true;
-      // Otherwise require the candidate's category to actually be a bread/side/salad/dip/sauce category
       if (!sideCatRegex.test(xCat)) return false;
-      const xText = xName + ' ' + xCat + ' ' + xTags;
+      const xText = x.name.toLowerCase() + ' ' + xCat + ' ' + x.tags.join(' ').toLowerCase();
       return [...wanted].some(w => xText.includes(w));
     }).slice(0, 4);
   }
