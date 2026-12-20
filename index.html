@@ -1166,6 +1166,37 @@
       .top10-rank { font-size: 5rem; margin-right: -14px; }
       .top10-item .recipe-card { width: 72vw; max-width: 240px; }
     }
+
+    /* Floating Back-to-Top button */
+    #toTopBtn {
+      position: fixed;
+      left: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 1500;
+      background: rgba(31, 31, 31, 0.92);
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+    }
+    #toTopBtn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    #toTopBtn:hover {
+      background: #e50914;
+      border-color: #e50914;
+    }
   </style>
 </head>
 <body>
@@ -1202,9 +1233,6 @@
       <div class="action-group">
         <button id="switchProfileBtn" class="btn" onclick="openProfileGate()" title="Switch profile">Profile</button>
         <button class="btn primary" onclick="openFormModal()">+ Add Recipe</button>
-        <button class="btn" onclick="dealRandomRecipe(false)">Roulette</button>
-        <button class="btn" onclick="dealRandomRecipe(true)">Pick a Banger</button>
-        <button id="forgottenGemsBtn" class="btn" onclick="toggleForgottenGems()">Forgotten Gems</button>
         <button id="wakeLockBtn" class="btn" onclick="toggleWakeLock()">Keep Awake</button>
       </div>
     </div>
@@ -1599,7 +1627,7 @@
     activeTags = [];
     selectedPantry = [];
     filterForgottenGems = false;
-    document.getElementById('forgottenGemsBtn').classList.remove('active');
+    const fgBtn = document.getElementById('forgottenGemsBtn'); if (fgBtn) fgBtn.classList.remove('active');
     localStorage.setItem('pantryList', '[]');
     renderTagBar();
     generatePantryChips();
@@ -1734,6 +1762,7 @@
         <div class="hero-actions">
           <button class="hero-btn-play" onclick="openDetailModal('${hero.id}')">▶ Cook Now</button>
           <button class="hero-btn-list" onclick="toggleNextUp('${hero.id}')">${isPlanned ? '✓ In My List' : '+ My List'}</button>
+          <button class="hero-btn-list" onclick="dealRandomRecipe(true)">Surprise Me</button>
         </div>
       </div>
     `;
@@ -2298,6 +2327,13 @@
   initUI();
   fetchRecipes();
 </script>
+  <button id="toTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" aria-label="Back to top">↑ Top</button>
   <button class="fab-add" onclick="openFormModal()" aria-label="Add Recipe">+</button>
+  <script>
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('toTopBtn');
+      if (btn) btn.classList.toggle('visible', window.scrollY > 360);
+    }, { passive: true });
+  </script>
 </body>
 </html>
