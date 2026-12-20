@@ -2683,7 +2683,7 @@
     document.getElementById('f-owner').innerHTML =
       FAMILY_MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
     const btn = document.getElementById('switchProfileBtn');
-    if (btn) btn.textContent = activeOwner === 'All' ? 'All Profiles' : `Profile: ${currentViewer}`;
+   if (btn) btn.textContent = `Profile: ${currentViewer}`;
     if (IS_READ_ONLY || localStorage.getItem('profilePicked') === '1') {
       document.getElementById('profileGate').classList.add('hidden');
     }
