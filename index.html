@@ -1901,6 +1901,46 @@
       height: 17px;
       display: block;
     }
+
+    /* === v19: PAIRS WITH (SUGGESTED SIDES) & BASKET ICON === */
+    .side-rec-card {
+      background: #222;
+      border: 1px solid #333;
+      border-top: 3px solid var(--card-accent, #e50914);
+      border-radius: 5px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .side-rec-card:hover {
+      transform: translateY(-2px);
+      border-color: #666;
+    }
+    .side-rec-btn {
+      width: 100%;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #444;
+      background: #2b2b2b;
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .side-rec-btn:hover {
+      background: #3a3a3a;
+      border-color: #666;
+    }
+    .side-rec-btn.active {
+      background: #e50914;
+      border-color: #e50914;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -2691,9 +2731,12 @@
             <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
             <span class="card-top-right">
               <span class="match-score" style="font-size:0.78rem;">${matchPct}% Match</span>
-              <button class="bookmark-btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'saved' : ''}" onclick="event.stopPropagation(); toggleSaveRecipe('${r.id}')" title="Save to My List" aria-label="Save to My List">
-                <svg viewBox="0 0 24 24" fill="${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              <button class="bookmark-btn ${isPlanned ? 'saved' : ''}" onclick="event.stopPropagation(); toggleNextUp('${r.id}')" title="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}" aria-label="${isPlanned ? 'Remove from Shopping List' : 'Add to Shopping List'}">
+                <svg viewBox="0 0 24 24" fill="${isPlanned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 11l4-7"></path>
+                  <path d="M19 11l-4-7"></path>
+                  <path d="M2 11h20"></path>
+                  <path d="M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8c.9 0 1.8-.7 2-1.6l1.7-7.4"></path>
                 </svg>
               </button>
             </span>
@@ -2708,7 +2751,7 @@
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
-          <button class="btn ${isPlanned ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleNextUp('${r.id}')">${isPlanned ? '✓ Shopping List' : '+ Shopping List'}</button>
+          <button class="btn ${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? 'active' : ''}" style="font-size:0.76rem; padding:4px 9px;" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, activeOwner !== 'All' ? activeOwner : currentViewer) ? '✓ My List' : '+ My List'}</button>
           <button class="btn" style="font-size:0.76rem; padding:4px 9px;" onclick="openDetailModal('${r.id}')">▶ Cook</button>
         </div>
       </div>
@@ -3004,7 +3047,7 @@
         feed.innerHTML = `
           <div class="empty-kitchen-box">
             <h3>Nothing in ${activeOwner}'s Kitchen yet</h3>
-            <p>Browse all recipes and tap the <strong>bookmark icon</strong> on any card to save it to your list, or <strong>+ Shopping List</strong> to gather its ingredients.</p>
+            <p>Browse all recipes and tap <strong>+ My List</strong> on any card to save it here, or tap the <strong>basket icon</strong> to gather its ingredients into your Shopping List.</p>
             <button class="btn primary" onclick="setOwner('All')">Browse all recipes</button>
           </div>
         `;
@@ -3065,6 +3108,38 @@
     });
   }
 
+  function getSuggestedSides(r) {
+    const haystack = (r.name + ' ' + r.category + ' ' + r.tags.join(' ')).toLowerCase();
+    const isSideRule = [
+      { match: /curry|tikka|masala|dhal|dal|korma|balti|jalfrezi|biryani|indian|bhaji|saag/, sides: ['naan', 'flatbread', 'rice', 'pilau', 'raita', 'bhaji', 'poppadom', 'chutney', 'samosa', 'side'] },
+      { match: /pasta|spaghetti|linguine|penne|rigatoni|lasagn|risotto|italian|bolognese|carbonara|ragu/, sides: ['garlic bread', 'focaccia', 'flatbread', 'salad', 'slaw', 'bruschetta', 'side'] },
+      { match: /stew|chilli|chili|casserole|soup|goulash|tagine|braise/, sides: ['bread', 'sourdough', 'flatbread', 'naan', 'rice', 'mash', 'scone', 'dumpling', 'side'] },
+      { match: /burger|steak|grill|bbq|kebab|chicken|pork|lamb|roast/, sides: ['chips', 'fries', 'wedges', 'potato', 'salad', 'slaw', 'rice', 'flatbread', 'gravy', 'yorkshire', 'side'] },
+      { match: /stir.?fry|noodle|asian|thai|teriyaki|ramen|katsu|chinese|korean/, sides: ['rice', 'edamame', 'gyoza', 'spring roll', 'pak choi', 'kimchi', 'cucumber', 'side'] },
+      { match: /taco|fajita|burrito|enchilada|mexican|quesadilla/, sides: ['rice', 'salsa', 'guacamole', 'slaw', 'corn', 'beans', 'flatbread', 'side'] }
+    ];
+
+    // Check explicit "Pairs: X" tags first
+    const explicit = [];
+    r.tags.forEach(t => {
+      const m = t.match(/^pairs\s*:\s*(.+)$/i);
+      if (m) explicit.push(m[1].trim().toLowerCase());
+    });
+
+    const wanted = new Set(explicit);
+    isSideRule.forEach(rule => {
+      if (rule.match.test(haystack)) rule.sides.forEach(s => wanted.add(s));
+    });
+    if (!wanted.size) return [];
+
+    return db.filter(x => {
+      if (x.id === r.id) return false;
+      if (!showHidden && isHiddenForUser(x.id)) return false;
+      const xText = (x.name + ' ' + x.category + ' ' + x.tags.join(' ')).toLowerCase();
+      return [...wanted].some(w => xText.includes(w));
+    }).slice(0, 4);
+  }
+
   function openDetailModal(id) {
     const r = db.find(x => x.id === String(id));
     if (!r) return;
@@ -3090,6 +3165,7 @@
       ? `background-image: url('${r.image}');`
       : `background: linear-gradient(135deg, ${accent}55 0%, #1d1d1d 65%, #181818 100%);`;
     const rTags = new Set(r.tags.map(norm));
+    const suggestedSides = getSuggestedSides(r);
     const moreLike = db.filter(x => {
       if (x.id === r.id) return false;
       if (!showHidden && isHiddenForUser(x.id)) return false;
@@ -3160,6 +3236,25 @@
         <span id="notes-status-${r.id}" class="notes-status"></span>
         <textarea style="width:100%; min-height:64px; margin-top:6px; padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" onchange="saveRecipeNotes('${r.id}', this.value)">${r.notes || ''}</textarea>
       </div>
+      ${suggestedSides.length ? `
+        <div style="border-top:1px solid var(--border); margin-top:18px; padding-top:14px;">
+          <strong style="display:block; font-size:0.95rem; color:#fff;">Pairs With</strong>
+          <div class="more-like-grid">
+            ${suggestedSides.map(s => {
+              const sPlanned = nextUp.includes(String(s.id));
+              return `
+                <div class="side-rec-card" style="--card-accent:${getCategoryColor(s.category)};" onclick="openDetailModal('${s.id}')">
+                  <div>
+                    <div class="mini-rec-title">${s.name}</div>
+                    <div class="mini-rec-meta">${s.owner}'s · ${s.category}</div>
+                  </div>
+                  <button type="button" class="side-rec-btn ${sPlanned ? 'active' : ''}" onclick="event.stopPropagation(); toggleNextUp('${s.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${sPlanned ? '✓ Shopping List' : '+ Shopping List'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
       ${moreLike.length ? `
         <div style="border-top:1px solid var(--border); margin-top:18px; padding-top:14px;">
           <strong style="display:block; font-size:0.95rem; color:#fff;">More Like This</strong>
