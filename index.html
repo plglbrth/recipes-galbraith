@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Galbraith Family Recipes</title>
+  <title>Food for Galbraiths</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#141414">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Food for Galbraiths">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1197,12 +1202,371 @@
       background: #e50914;
       border-color: #e50914;
     }
+
+    /* === NETFLIX v10 UPGRADES === */
+
+    /* Sticky blurred topbar on scroll */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      margin: 0 -16px 18px;
+      padding: 12px 16px;
+      background: rgba(20, 20, 20, 0);
+      transition: background 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .topbar.scrolled {
+      background: rgba(20, 20, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: #2c2c2c;
+    }
+
+    /* Auto-rotating Hero Billboard pagination & fade */
+    .hero-billboard {
+      transition: background 0.5s ease;
+    }
+    .hero-dots {
+      position: absolute;
+      right: 22px;
+      bottom: 18px;
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+    }
+    .hero-dot {
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.2s, width 0.2s;
+    }
+    .hero-dot.active {
+      background: #e50914;
+      width: 28px;
+    }
+
+    /* Optional Hero Background Image */
+    .hero-billboard.has-image {
+      background-size: cover !important;
+      background-position: center !important;
+    }
+    .hero-billboard.has-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(20,20,20,0.92) 0%, rgba(20,20,20,0.72) 55%, rgba(20,20,20,0.35) 100%);
+      z-index: 0;
+    }
+    .hero-billboard > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hot / Trending Ribbon on cards */
+    .hot-pill {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(229, 9, 20, 0.2);
+      color: #ff6b6b;
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Desktop hover quick-peek */
+    .card-peek {
+      display: none;
+      font-size: 0.75rem;
+      color: #b3b3b3;
+      margin: 4px 0 8px;
+      line-height: 1.35;
+      border-left: 2px solid #e50914;
+      padding-left: 7px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .recipe-card:hover .card-peek {
+        display: block;
+      }
+    }
+
+    /* Cinematic Detail Modal Banner */
+    .modal-box.detail-cinematic {
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .detail-hero-banner {
+      position: relative;
+      padding: 56px 24px 22px;
+      border-bottom: 1px solid #2c2c2c;
+      background-size: cover;
+      background-position: center;
+    }
+    .detail-hero-banner.has-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(24,24,24,0.35) 0%, rgba(24,24,24,0.95) 100%);
+      z-index: 0;
+    }
+    .detail-hero-banner > * {
+      position: relative;
+      z-index: 1;
+    }
+    .detail-hero-banner h2 {
+      font-family: "Bebas Neue", "Inter", sans-serif;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin: 8px 0 12px;
+      color: #fff;
+    }
+    .detail-body-pad {
+      padding: 20px 24px 28px;
+    }
+    @media (max-width: 640px) {
+      .detail-hero-banner { padding: 48px 16px 18px; }
+      .detail-body-pad { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+    }
+
+    /* More Like This mini-grid inside detail modal */
+    .more-like-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mini-rec-card {
+      background: #222;
+      border: 1px solid #333;
+      border-top: 3px solid var(--card-accent, #e50914);
+      border-radius: 5px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .mini-rec-card:hover {
+      transform: translateY(-2px);
+      border-color: #666;
+    }
+    .mini-rec-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+    .mini-rec-meta {
+      font-size: 0.72rem;
+      color: #a3a3a3;
+    }
+
+    /* === v12 UPGRADES: Cook Mode, Timers, Roulette === */
+
+    /* Cook Mode Fullscreen Overlay */
+    #cookModeOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 6000;
+      background: #0d0d0d;
+      color: #fff;
+      flex-direction: column;
+      padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    #cookModeOverlay.open {
+      display: flex;
+    }
+    .cook-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #262626;
+    }
+    .cook-title {
+      font-family: "Bebas Neue", "Inter", sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+      color: #e50914;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cook-progress-wrap {
+      width: 100%;
+      height: 4px;
+      background: #262626;
+      border-radius: 999px;
+      margin: 12px 0 0;
+      overflow: hidden;
+    }
+    .cook-progress-bar {
+      height: 100%;
+      background: #e50914;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .cook-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px 12px;
+      overflow-y: auto;
+    }
+    .cook-step-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a3a3a3;
+      margin-bottom: 16px;
+    }
+    .cook-step-text {
+      font-size: clamp(1.35rem, 3.8vw, 2.25rem);
+      line-height: 1.45;
+      font-weight: 500;
+      max-width: 780px;
+      color: #f5f5f5;
+    }
+    .cook-timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(229, 9, 20, 0.18);
+      border: 1.5px solid #e50914;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 700;
+      cursor: pointer;
+      vertical-align: middle;
+      margin: 0 2px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .cook-timer-btn:hover {
+      background: #e50914;
+    }
+    .cook-timer-btn:active {
+      transform: scale(0.96);
+    }
+    .cook-active-timers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .active-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #1f1f1f;
+      border: 1px solid #444;
+      border-left: 4px solid #e50914;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .active-timer-pill.done {
+      border-color: #46d369;
+      border-left-color: #46d369;
+      background: rgba(70, 211, 105, 0.15);
+      color: #46d369;
+    }
+    .active-timer-pill button {
+      background: none;
+      border: none;
+      color: #a3a3a3;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .cook-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #262626;
+    }
+    .cook-nav-btn {
+      min-height: 58px;
+      border-radius: 8px;
+      border: 1px solid #3f3f3f;
+      background: #1f1f1f;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cook-nav-btn.primary {
+      background: #e50914;
+      border-color: #e50914;
+    }
+    .cook-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Tonight's Roulette Modal */
+    .roulette-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 520px) {
+      .roulette-controls { grid-template-columns: 1fr; }
+    }
+    .roulette-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .roulette-grid { grid-template-columns: 1fr; }
+    }
+    .roulette-card {
+      background: #222;
+      border: 1px solid #383838;
+      border-top: 4px solid var(--card-accent, #e50914);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .roulette-card:hover {
+      transform: translateY(-2px);
+      border-color: #777;
+    }
   </style>
 </head>
 <body>
   <!-- Netflix-style Profile Gate -->
   <div id="profileGate">
-    <h1 class="gate-brand">Galbraith Family Recipes</h1>
+    <h1 class="gate-brand">Food for Galbraiths</h1>
     <p class="gate-subtitle">Who's cooking tonight?</p>
     <div class="profile-grid" id="profileGrid">
       <button class="profile-card" onclick="selectProfile('Paul')">
@@ -1227,11 +1591,12 @@
   <div class="app-shell">
     <div class="topbar">
       <div class="brand">
-        <h1 id="page-title">Galbraith Family Recipes</h1>
+        <h1 id="page-title">Food for Galbraiths</h1>
         <span>Shared kitchen &amp; meal planner</span>
       </div>
       <div class="action-group">
         <button id="switchProfileBtn" class="btn" onclick="openProfileGate()" title="Switch profile">Profile</button>
+        <button class="btn" onclick="openRouletteModal()">Tonight's Roulette</button>
         <button class="btn primary" onclick="openFormModal()">+ Add Recipe</button>
         <button id="wakeLockBtn" class="btn" onclick="toggleWakeLock()">Keep Awake</button>
       </div>
@@ -1263,7 +1628,7 @@
 
   <!-- Recipe Detail Modal -->
   <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
-    <div class="modal-box" id="detailContent"></div>
+    <div class="modal-box detail-cinematic" id="detailContent"></div>
   </div>
 
   <!-- Add / Edit Recipe Modal -->
@@ -1323,6 +1688,10 @@
           <textarea id="f-method" rows="5"></textarea>
         </div>
         <div class="form-field">
+          <label>Image URL (optional)</label>
+          <input type="url" id="f-image" placeholder="https://... (leave blank for gradient poster)">
+        </div>
+        <div class="form-field">
           <label>Chef's Notes</label>
           <textarea id="f-notes" rows="2"></textarea>
         </div>
@@ -1339,6 +1708,57 @@
           <button class="btn primary" onclick="submitJsonRecipe()">Submit JSON</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Step-by-Step Cook Mode Overlay -->
+  <div id="cookModeOverlay" role="dialog" aria-modal="true" aria-label="Cook Mode">
+    <div class="cook-topbar">
+      <h2 class="cook-title" id="cookTitle">Cook Mode</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn" id="cookWakeBtn" onclick="toggleWakeLock(); syncCookWakeBtn()">Keep Awake</button>
+        <button class="btn" onclick="closeCookMode()">Exit</button>
+      </div>
+    </div>
+    <div class="cook-progress-wrap"><div class="cook-progress-bar" id="cookProgressBar"></div></div>
+    <div class="cook-stage">
+      <div class="cook-step-label" id="cookStepLabel">Step 1</div>
+      <div class="cook-step-text" id="cookStepText"></div>
+      <div class="cook-active-timers" id="cookActiveTimers"></div>
+    </div>
+    <div class="cook-controls">
+      <button class="cook-nav-btn" id="cookPrevBtn" onclick="cookStepMove(-1)">← Previous</button>
+      <button class="cook-nav-btn primary" id="cookNextBtn" onclick="cookStepMove(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- Tonight's Roulette Modal -->
+  <div id="rouletteModal" class="modal-backdrop" onclick="if(event.target===this) closeRouletteModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeRouletteModal()">×</button>
+      <h2 style="margin:0 0 4px; font-family:'Bebas Neue','Inter',sans-serif; font-size:2rem; letter-spacing:0.04em; color:#e50914;">Tonight's Roulette</h2>
+      <p style="margin:0; font-size:0.88rem; color:#b3b3b3;">Pick a time limit or ingredient and get three contenders.</p>
+      <div class="roulette-controls">
+        <div class="form-field" style="margin:0;">
+          <label>Max Time</label>
+          <select id="r-maxTime" onchange="spinRoulette()">
+            <option value="any">Any time</option>
+            <option value="20">20 mins or less</option>
+            <option value="30">30 mins or less</option>
+            <option value="45">45 mins or less</option>
+            <option value="60">60 mins or less</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin:0;">
+          <label>Keyword / Fridge Item (optional)</label>
+          <input type="text" id="r-keyword" placeholder="e.g. chicken, pasta, spicy" oninput="spinRoulette()">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" onclick="spinRoulette()">Spin Again</button>
+        <button class="btn" onclick="document.getElementById('r-maxTime').value='any'; document.getElementById('r-keyword').value=''; spinRoulette();">Clear Filters</button>
+      </div>
+      <div id="rouletteResults"></div>
     </div>
   </div>
 
@@ -1373,6 +1793,43 @@
   let wakeLock = null;
   let currentDetailId = null;
   let currentScale = 1;
+  let continueMap = JSON.parse(localStorage.getItem('continueCookingByUser') || '{}');
+  let heroPool = [];
+  let heroIndex = 0;
+  let heroTimer = null;
+  let heroPaused = false;
+
+  function recordContinueCooking(id) {
+    const s = String(id);
+    if (!continueMap[currentViewer]) continueMap[currentViewer] = [];
+    continueMap[currentViewer] = [s, ...continueMap[currentViewer].filter(x => x !== s)].slice(0, 6);
+    localStorage.setItem('continueCookingByUser', JSON.stringify(continueMap));
+  }
+
+  function getContinueRecipes(visibleDb) {
+    const ids = continueMap[currentViewer] || [];
+    return ids.map(id => visibleDb.find(r => String(r.id) === String(id))).filter(Boolean);
+  }
+
+  function setHeroSlide(idx) {
+    heroIndex = idx;
+    const heroSlot = document.getElementById('hero-slot');
+    if (heroSlot && heroPool.length) {
+      heroSlot.innerHTML = buildHeroMarkup(heroPool[heroIndex % heroPool.length], heroPool);
+    }
+    resetHeroTimer();
+  }
+
+  function resetHeroTimer() {
+    if (heroTimer) clearInterval(heroTimer);
+    if (heroPool.length <= 1) return;
+    heroTimer = setInterval(() => {
+      if (heroPaused || !document.getElementById('hero-slot')) return;
+      heroIndex = (heroIndex + 1) % heroPool.length;
+      const heroSlot = document.getElementById('hero-slot');
+      if (heroSlot) heroSlot.innerHTML = buildHeroMarkup(heroPool[heroIndex], heroPool);
+    }, 8000);
+  }
 
   function currentHideUser() {
     return currentViewer;
@@ -1520,11 +1977,11 @@
   function renderFamilyBar() {
     const bar = document.getElementById('family-bar');
     bar.innerHTML = ['All', ...FAMILY_MEMBERS].map(m => {
-      const label = m === 'All' ? 'All Galbraith Recipes' : `${m}'s Kitchen`;
+      const label = m === 'All' ? 'Food for Galbraiths' : `${m}'s Kitchen`;
       return `<button class="family-tab ${activeOwner === m ? 'active' : ''}" onclick="setOwner('${m}')">${label}</button>`;
     }).join('');
     document.getElementById('page-title').textContent =
-      activeOwner === 'All' ? 'Galbraith Family Recipes' : `${activeOwner}'s Kitchen`;
+      activeOwner === 'All' ? 'Food for Galbraiths' : `${activeOwner}'s Kitchen`;
   }
 
   function setOwner(member) {
@@ -1676,7 +2133,8 @@
               owner: (c[10] && c[10].trim()) ? c[10].trim() : 'Paul',
               tags: c[11] ? c[11].split(/[,|]/).map(x => x.trim()).filter(Boolean) : [],
               prepTime: c[12] || '',
-              servings: c[13] || ''
+              servings: c[13] || '',
+              image: (c[14] && c[14].trim().startsWith('http')) ? c[14].trim() : ''
             });
           }
         }
@@ -1735,22 +2193,27 @@
     return 88;
   }
 
-  function renderHeroBillboard(visibleDb) {
-    if (!visibleDb.length) return '';
-    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
-    const featured = visibleDb.filter(r => r.tags.some(t => ['featured', 'spotlight'].includes(norm(t))));
-    const topRated = [...visibleDb].sort((a, b) => getAverageRating(b) - getAverageRating(a) || b.timesMade - a.timesMade);
-    const hero = featured[0] || topRated[0] || visibleDb[visibleDb.length - 1];
+  function buildHeroMarkup(hero, pool) {
     if (!hero) return '';
-
+    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+    const isFeatured = hero.tags.some(t => ['featured', 'spotlight'].includes(norm(t)));
     const isPlanned = nextUp.includes(String(hero.id));
     const match = getMatchPercent(hero);
     const accent = getCategoryColor(hero.category);
     const bgWord = (hero.category || 'RECIPE').split(' ')[0].toUpperCase();
+    const bgStyle = hero.image
+      ? `background-image: url('${hero.image}');`
+      : `background: linear-gradient(125deg, ${accent}3d 0%, #181818 58%, #141414 100%);`;
+    const dotsHtml = pool.length > 1 ? `
+      <div class="hero-dots">
+        ${pool.map((_, i) => `<button class="hero-dot ${i === (heroIndex % pool.length) ? 'active' : ''}" onclick="setHeroSlide(${i})" aria-label="Spotlight ${i + 1}"></button>`).join('')}
+      </div>
+    ` : '';
 
     return `
-      <div class="hero-billboard" data-bg-text="${bgWord}" style="background: linear-gradient(125deg, ${accent}38 0%, #181818 58%, #141414 100%);">
-        <div class="hero-kicker"><span class="n-badge">G</span><span>${featured.length ? 'FEATURED ORIGINAL' : "TONIGHT'S SPOTLIGHT"}</span></div>
+      <div class="hero-billboard ${hero.image ? 'has-image' : ''}" data-bg-text="${bgWord}" style="${bgStyle}"
+           onmouseenter="heroPaused=true" onmouseleave="heroPaused=false">
+        <div class="hero-kicker"><span class="n-badge">G</span><span>${isFeatured ? 'FEATURED ORIGINAL' : "TONIGHT'S SPOTLIGHT"}</span></div>
         <h2 class="hero-title">${hero.name}</h2>
         <div class="hero-meta">
           <span class="match-score">${match}% Match</span>
@@ -1762,10 +2225,24 @@
         <div class="hero-actions">
           <button class="hero-btn-play" onclick="openDetailModal('${hero.id}')">▶ Cook Now</button>
           <button class="hero-btn-list" onclick="toggleNextUp('${hero.id}')">${isPlanned ? '✓ In My List' : '+ My List'}</button>
-          <button class="hero-btn-list" onclick="dealRandomRecipe(true)">Surprise Me</button>
+          <button class="hero-btn-list" onclick="openRouletteModal()">Tonight's Roulette</button>
         </div>
+        ${dotsHtml}
       </div>
     `;
+  }
+
+  function renderHeroBillboard(visibleDb) {
+    if (!visibleDb.length) return '';
+    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+    const featured = visibleDb.filter(r => r.tags.some(t => ['featured', 'spotlight'].includes(norm(t))));
+    const topRated = [...visibleDb].sort((a, b) => getAverageRating(b) - getAverageRating(a) || b.timesMade - a.timesMade);
+    const combined = [...featured];
+    topRated.forEach(r => { if (!combined.some(x => x.id === r.id)) combined.push(r); });
+    heroPool = combined.slice(0, 4);
+    if (heroIndex >= heroPool.length) heroIndex = 0;
+    setTimeout(resetHeroTimer, 0);
+    return `<div id="hero-slot">${buildHeroMarkup(heroPool[heroIndex], heroPool)}</div>`;
   }
 
   function renderCard(r) {
@@ -1779,7 +2256,7 @@
       <div class="recipe-card ${avg >= 4.5 ? 'banger' : ''}" style="--card-accent:${accentColor};" onclick="openDetailModal('${r.id}')">
         <div>
           <div class="card-top">
-            <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}</span>
+            <span><span class="owner-pill">${r.owner}</span>${recentIds.has(String(r.id)) ? `<span class="new-pill">New</span>` : ''}${r.timesMade >= 3 ? `<span class="hot-pill">Popular</span>` : ''}</span>
             <span class="match-score" style="font-size:0.78rem;">${matchPct}% Match</span>
           </div>
           <div class="card-title">${r.name}</div>
@@ -1788,6 +2265,7 @@
             ${r.prepTime ? `<span>· ${r.prepTime}</span>` : ''}
             <span>· ${avg > 0 ? `★ ${avg.toFixed(1).replace(/\.0$/, '')}` : 'New'}</span>
           </div>
+          ${r.ingredients.length ? `<div class="card-peek">${r.ingredients.slice(0, 3).map(i => i.split(',')[0]).join(' · ')}</div>` : ''}
           ${r.tags.length ? `<div class="card-tags">${r.tags.slice(0, 3).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>` : ''}
         </div>
         <div class="card-footer" onclick="event.stopPropagation()">
@@ -1899,10 +2377,27 @@
 
     const q = document.getElementById('search').value.trim();
     const sortMode = document.getElementById('sortMode').value;
-    const isFiltering = q || activeTags.length || selectedPantry.length || filterForgottenGems || activeOwner !== 'All' || sortMode !== 'category';
-
-    if (isFiltering || !db.length) {
+    if (!db.length) {
       container.innerHTML = '';
+      return;
+    }
+
+    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
+    const visibleDb = db.filter(r => {
+      if (!showHidden && isHiddenForUser(r.id)) return false;
+      if (activeOwner !== 'All') {
+        const isOwner = r.owner.toLowerCase() === activeOwner.toLowerCase();
+        const isSaved = isSavedByUser(r.id, activeOwner);
+        if (!isOwner && !isSaved) return false;
+      }
+      return true;
+    });
+
+    const heroHtml = renderHeroBillboard(visibleDb);
+    const isFiltering = q || activeTags.length || selectedPantry.length || filterForgottenGems || sortMode !== 'category';
+
+    if (isFiltering) {
+      container.innerHTML = heroHtml;
       return;
     }
 
@@ -1910,9 +2405,6 @@
       shuffleCarousels();
       return;
     }
-
-    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
-    const visibleDb = db.filter(r => showHidden || !isHiddenForUser(r.id));
 
     // Dedicated "Featured" row if any recipes are tagged Featured or Spotlight
     const featuredRecipes = visibleDb.filter(r =>
@@ -1932,7 +2424,6 @@
 
     // Dedicated "Recently Added" row (last 8 recipes added to the sheet, newest first)
     const recentRecipes = visibleDb.slice(-8).reverse();
-    const heroHtml = renderHeroBillboard(visibleDb);
 
     // "My List" row (pinned meal plan recipes)
     const myListRecipes = visibleDb.filter(r => nextUp.includes(String(r.id)));
@@ -1969,6 +2460,48 @@
       </div>
     ` : '';
 
+    // "Continue Cooking" row (last opened recipes for this viewer)
+    const continueRecipes = getContinueRecipes(visibleDb);
+    const continueRowHtml = continueRecipes.length ? `
+      <div class="carousel-section">
+        <div class="carousel-header">
+          <h2>Continue Cooking for ${currentViewer}</h2>
+          <span class="carousel-count">Recently viewed · scroll →</span>
+        </div>
+        <div class="carousel-track">
+          ${continueRecipes.map(renderCard).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    // "Because you made X" smart recommendation row
+    const anchor = [...visibleDb]
+      .filter(r => r.timesMade > 0)
+      .sort((a, b) => b.timesMade - a.timesMade || getAverageRating(b) - getAverageRating(a))[0];
+    let becauseRowHtml = '';
+    if (anchor) {
+      const aTags = new Set(anchor.tags.map(norm));
+      const recs = visibleDb.filter(r => {
+        if (r.id === anchor.id) return false;
+        const sameCat = r.category === anchor.category;
+        const sharedTag = r.tags.some(t => aTags.has(norm(t)));
+        return sameCat || sharedTag;
+      }).slice(0, 8);
+      if (recs.length >= 2) {
+        becauseRowHtml = `
+          <div class="carousel-section">
+            <div class="carousel-header">
+              <h2>Because you made ${anchor.name}</h2>
+              <span class="carousel-count">${recs.length} similar · scroll →</span>
+            </div>
+            <div class="carousel-track">
+              ${recs.map(renderCard).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
     const recentRowHtml = recentRecipes.length ? `
       <div class="carousel-section">
         <div class="carousel-header">
@@ -1981,7 +2514,7 @@
       </div>
     ` : '';
 
-    const rowsHtml = heroHtml + myListRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
+    const rowsHtml = heroHtml + continueRowHtml + myListRowHtml + becauseRowHtml + featuredRowHtml + top10RowHtml + recentRowHtml + spotlightTags.map(tag => {
       const matches = db.filter(r => {
         if (!showHidden && isHiddenForUser(r.id)) return false;
         return r.tags.some(rt => norm(rt) === tag.key);
@@ -2077,6 +2610,7 @@
     if (!r) return;
     currentDetailId = r.id;
     currentScale = 1;
+    recordContinueCooking(r.id);
     renderDetailContent(r);
     document.getElementById('detailModal').style.display = 'flex';
   }
@@ -2088,26 +2622,43 @@
   }
 
   function renderDetailContent(r) {
+    const norm = s => s.toLowerCase().replace(/[-\s]+/g, ' ').trim();
     const steps = r.method ? r.method.split(/(?=\b\d+\.\s*)|\n+/).map(s => s.trim()).filter(Boolean) : [];
+    const accent = getCategoryColor(r.category);
+    const matchPct = getMatchPercent(r);
+    const bannerStyle = r.image
+      ? `background-image: url('${r.image}');`
+      : `background: linear-gradient(135deg, ${accent}55 0%, #1d1d1d 65%, #181818 100%);`;
+    const rTags = new Set(r.tags.map(norm));
+    const moreLike = db.filter(x => {
+      if (x.id === r.id) return false;
+      if (!showHidden && isHiddenForUser(x.id)) return false;
+      return x.category === r.category || x.tags.some(t => rTags.has(norm(t)));
+    }).slice(0, 4);
+
     document.getElementById('detailContent').innerHTML = `
-      <button class="modal-close" onclick="closeDetailModal()">×</button>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-        <span class="owner-pill">${r.owner}'s Kitchen</span>
-        <span class="badge">${r.category}</span>
-        ${r.prepTime ? `<span class="badge">${r.prepTime}</span>` : ''}
-        ${r.servings ? `<span class="badge">Serves ${Number(r.servings) * currentScale}</span>` : ''}
-        ${r.drink ? `<span class="badge">Pour: ${r.drink}</span>` : ''}
+      <div class="detail-hero-banner ${r.image ? 'has-image' : ''}" style="${bannerStyle}">
+        <button class="modal-close" onclick="closeDetailModal()" style="z-index:5;">×</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+          <span class="match-score" style="font-size:0.82rem;">${matchPct}% Match</span>
+          <span class="owner-pill">${r.owner}'s Kitchen</span>
+          <span class="badge">${r.category}</span>
+          ${r.prepTime ? `<span class="badge">${r.prepTime}</span>` : ''}
+          ${r.servings ? `<span class="badge">Serves ${Number(r.servings) * currentScale}</span>` : ''}
+          ${r.drink ? `<span class="badge">Pour: ${r.drink}</span>` : ''}
+        </div>
+        <h2>${r.name}</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="hero-btn-play" style="padding:8px 18px; font-size:0.88rem;" onclick="openCookMode('${r.id}')">▶ Cook Mode</button>
+          <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
+          <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ In My List' : '+ My List'}</button>
+          <button class="btn ${wakeLock ? 'active' : ''}" onclick="toggleWakeLock(); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${wakeLock ? 'Screen Awake' : 'Keep Awake'}</button>
+          <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
+          <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>
+          ${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${isSavedByUser(r.id) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id) ? `Saved` : `+ Save`}</button>` : ''}
+        </div>
       </div>
-
-      <h2 style="margin:4px 0 12px; font-size:1.5rem;">${r.name}</h2>
-
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <button id="made-btn-${r.id}" class="btn primary" onclick="logMade('${r.id}')">I Made This (${r.timesMade})</button>
-        <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? 'In Meal Plan' : '+ Meal Plan'}</button>
-        <button class="btn" onclick="openEditModal('${r.id}')">Edit</button>
-        <button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide for ${currentHideUser()}`}</button>
-        ${r.owner.toLowerCase() !== currentViewer.toLowerCase() ? `<button class="btn ${isSavedByUser(r.id) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id) ? `Saved to ${currentViewer}'s` : `+ Save to ${currentViewer}'s`}</button>` : ''}
-      </div>
+      <div class="detail-body-pad">
 
       <!-- Per-Person Family Ratings -->
       <div class="ratings-panel">
@@ -2148,6 +2699,20 @@
         <label style="font-weight:700; font-size:0.84rem;">Chef's Notes</label>
         <span id="notes-status-${r.id}" class="notes-status"></span>
         <textarea style="width:100%; min-height:64px; margin-top:6px; padding:8px; border:1px solid var(--border); border-radius:8px; font-family:inherit;" onchange="saveRecipeNotes('${r.id}', this.value)">${r.notes || ''}</textarea>
+      </div>
+      ${moreLike.length ? `
+        <div style="border-top:1px solid var(--border); margin-top:18px; padding-top:14px;">
+          <strong style="display:block; font-size:0.95rem; color:#fff;">More Like This</strong>
+          <div class="more-like-grid">
+            ${moreLike.map(m => `
+              <div class="mini-rec-card" style="--card-accent:${getCategoryColor(m.category)};" onclick="openDetailModal('${m.id}')">
+                <div class="mini-rec-title">${m.name}</div>
+                <div class="mini-rec-meta">${m.owner}'s · ${m.category}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
       </div>
     `;
   }
@@ -2228,7 +2793,7 @@
 
   function openFormModal() {
     document.getElementById('formModalTitle').textContent = 'Add New Recipe';
-    ['f-id','f-name','f-category','f-prepTime','f-servings','f-drink','f-tags','f-ingredients','f-method','f-notes']
+    ['f-id','f-name','f-category','f-prepTime','f-servings','f-drink','f-tags','f-ingredients','f-method','f-notes','f-image']
       .forEach(id => document.getElementById(id).value = '');
     document.getElementById('f-owner').value = activeOwner === 'All' ? 'Paul' : activeOwner;
     document.getElementById('formTabs').style.display = 'flex';
@@ -2252,6 +2817,7 @@
     document.getElementById('f-ingredients').value = r.ingredients.join('\n');
     document.getElementById('f-method').value = r.method;
     document.getElementById('f-notes').value = r.notes;
+    document.getElementById('f-image').value = r.image || '';
     document.getElementById('formTabs').style.display = 'none';
     switchFormTab('form');
     populateFormOptions(r.category);
@@ -2285,7 +2851,8 @@
       tags: document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean).join('|'),
       ingredients: ing.split(/\r?\n/).map(i => i.trim()).filter(Boolean).join('|'),
       method: document.getElementById('f-method').value.trim(),
-      notes: document.getElementById('f-notes').value.trim()
+      notes: document.getElementById('f-notes').value.trim(),
+      image: document.getElementById('f-image').value.trim()
     }).then(data => {
       if (data.status === 'success') { closeFormModal(); setTimeout(fetchRecipes, 600); }
       else alert('Error: ' + (data.message || 'Unknown'));
@@ -2309,7 +2876,8 @@
       tags: Array.isArray(recipe.tags) ? recipe.tags.join('|') : (recipe.tags || ''),
       prepTime: recipe.prepTime || '',
       servings: recipe.servings || '',
-      notes: recipe.notes || ''
+      notes: recipe.notes || '',
+      image: recipe.image || ''
     }).then(data => {
       if (data.status === 'success') { closeFormModal(); setTimeout(fetchRecipes, 600); }
       else alert('Error: ' + (data.message || 'Unknown'));
@@ -2324,6 +2892,218 @@
     openDetailModal(pick.id);
   }
 
+
+  // === v12: COOK MODE & INLINE TIMERS ===
+  let cookSteps = [];
+  let cookIdx = 0;
+  let cookTimers = [];
+  let cookTimerInterval = null;
+
+  function parsePrepMinutes(str) {
+    if (!str) return null;
+    const s = String(str).toLowerCase();
+    let total = 0;
+    const hrMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours)/);
+    if (hrMatch) total += parseFloat(hrMatch[1]) * 60;
+    const minMatch = s.match(/(\d+)\s*(?:m|min|mins|minute|minutes)/);
+    if (minMatch) total += parseInt(minMatch[1], 10);
+    if (total === 0) {
+      const bare = s.match(/^(\d+)\s*$/);
+      if (bare) total = parseInt(bare[1], 10);
+    }
+    return total > 0 ? Math.round(total) : null;
+  }
+
+  function linkifyTimers(text) {
+    const escaped = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return escaped.replace(
+      / (\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?) /gi,
+      (match, num, unit) => {
+        const val = parseFloat(num);
+        const u = unit.toLowerCase();
+        let secs = 0;
+        if (u.startsWith('h')) secs = Math.round(val * 3600);
+        else if (u.startsWith('m')) secs = Math.round(val * 60);
+        else secs = Math.round(val);
+        if (secs <= 0 || secs > 43200) return match;
+        const safeLabel = match.replace(/'/g, "\'");
+        return `<button type="button" class="cook-timer-btn" onclick="startCookTimer('${safeLabel}', ${secs})">⏱ ${match}</button>`;
+      }
+    );
+  }
+
+  function formatTimer(secs) {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function startCookTimer(label, seconds) {
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    cookTimers.push({ id, label, remaining: seconds, done: false });
+    renderCookTimers();
+    if (!cookTimerInterval) {
+      cookTimerInterval = setInterval(() => {
+        let changed = false;
+        cookTimers.forEach(t => {
+          if (!t.done) {
+            t.remaining--;
+            changed = true;
+            if (t.remaining <= 0) {
+              t.remaining = 0;
+              t.done = true;
+              try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+            }
+          }
+        });
+        if (changed) renderCookTimers();
+      }, 1000);
+    }
+  }
+
+  function removeCookTimer(id) {
+    cookTimers = cookTimers.filter(t => t.id !== id);
+    renderCookTimers();
+    if (!cookTimers.length && cookTimerInterval) {
+      clearInterval(cookTimerInterval);
+      cookTimerInterval = null;
+    }
+  }
+
+  function renderCookTimers() {
+    const el = document.getElementById('cookActiveTimers');
+    if (!el) return;
+    el.innerHTML = cookTimers.map(t => `
+      <div class="active-timer-pill ${t.done ? 'done' : ''}">
+        <span>${t.done ? `Done: ${t.label}` : `${t.label} · ${formatTimer(t.remaining)}`}</span>
+        <button onclick="removeCookTimer(${t.id})" aria-label="Dismiss timer">×</button>
+      </div>
+    `).join('');
+  }
+
+  function syncCookWakeBtn() {
+    const btn = document.getElementById('cookWakeBtn');
+    if (!btn) return;
+    btn.classList.toggle('active', !!wakeLock);
+    btn.textContent = wakeLock ? 'Screen Awake' : 'Keep Awake';
+  }
+
+  function openCookMode(id) {
+    const r = db.find(x => x.id === String(id));
+    if (!r) return;
+    const rawSteps = r.method
+      ? r.method.split(/(?= \d+\.\s*)|
++/).map(s => s.trim()).filter(Boolean)
+      : ['No method steps recorded yet.'];
+    cookSteps = rawSteps;
+    cookIdx = 0;
+    document.getElementById('cookTitle').textContent = r.name;
+    document.getElementById('cookModeOverlay').classList.add('open');
+    syncCookWakeBtn();
+    renderCookStep();
+  }
+
+  function renderCookStep() {
+    const total = cookSteps.length;
+    document.getElementById('cookStepLabel').textContent = `Step ${cookIdx + 1} of ${total}`;
+    document.getElementById('cookStepText').innerHTML = linkifyTimers(cookSteps[cookIdx]);
+    document.getElementById('cookProgressBar').style.width = `${((cookIdx + 1) / total) * 100}%`;
+    document.getElementById('cookPrevBtn').disabled = cookIdx === 0;
+    const nextBtn = document.getElementById('cookNextBtn');
+    nextBtn.textContent = cookIdx === total - 1 ? 'Done Cooking' : 'Next →';
+  }
+
+  function cookStepMove(delta) {
+    if (delta > 0 && cookIdx >= cookSteps.length - 1) {
+      closeCookMode();
+      return;
+    }
+    cookIdx = Math.max(0, Math.min(cookSteps.length - 1, cookIdx + delta));
+    renderCookStep();
+  }
+
+  function closeCookMode() {
+    document.getElementById('cookModeOverlay').classList.remove('open');
+  }
+
+  // === v12: TONIGHT'S ROULETTE ===
+  function openRouletteModal() {
+    document.getElementById('rouletteModal').style.display = 'flex';
+    spinRoulette();
+  }
+
+  function closeRouletteModal() {
+    document.getElementById('rouletteModal').style.display = 'none';
+  }
+
+  function spinRoulette() {
+    const maxTimeVal = document.getElementById('r-maxTime').value;
+    const kw = document.getElementById('r-keyword').value.trim().toLowerCase();
+    const res = document.getElementById('rouletteResults');
+
+    let pool = db.filter(r => !(!showHidden && isHiddenForUser(r.id)));
+    if (activeOwner !== 'All') {
+      const ownPool = pool.filter(r =>
+        r.owner.toLowerCase() === activeOwner.toLowerCase() || isSavedByUser(r.id, activeOwner)
+      );
+      if (ownPool.length) pool = ownPool;
+    }
+
+    if (maxTimeVal !== 'any') {
+      const limit = parseInt(maxTimeVal, 10);
+      pool = pool.filter(r => {
+        const mins = parsePrepMinutes(r.prepTime);
+        return mins !== null && mins <= limit;
+      });
+    }
+
+    if (kw) {
+      pool = pool.filter(r =>
+        r.name.toLowerCase().includes(kw) ||
+        r.category.toLowerCase().includes(kw) ||
+        r.tags.some(t => t.toLowerCase().includes(kw)) ||
+        r.ingredients.some(i => i.toLowerCase().includes(kw))
+      );
+    }
+
+    if (!pool.length) {
+      res.innerHTML = `<p style="color:#a3a3a3; margin-top:16px;">Nothing matches those filters. Loosen the time limit or clear the keyword.</p>`;
+      return;
+    }
+
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const picks = shuffled.slice(0, 3);
+
+    res.innerHTML = `
+      <div class="roulette-grid">
+        ${picks.map(r => `
+          <div class="roulette-card" style="--card-accent:${getCategoryColor(r.category)};" onclick="closeRouletteModal(); openDetailModal('${r.id}')">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="owner-pill">${r.owner}</span>
+                <span class="match-score" style="font-size:0.75rem;">${getMatchPercent(r)}% Match</span>
+              </div>
+              <div style="font-size:1rem; font-weight:700; color:#fff; margin-bottom:6px; line-height:1.25;">${r.name}</div>
+              <div style="font-size:0.78rem; color:#b3b3b3; margin-bottom:10px;">
+                ${r.category}${r.prepTime ? ` · ${r.prepTime}` : ''}
+              </div>
+            </div>
+            <button class="btn primary" style="width:100%; font-size:0.78rem; padding:6px 10px;">Cook This</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   initUI();
   fetchRecipes();
 </script>
@@ -2333,6 +3113,8 @@
     window.addEventListener('scroll', () => {
       const btn = document.getElementById('toTopBtn');
       if (btn) btn.classList.toggle('visible', window.scrollY > 360);
+      const bar = document.querySelector('.topbar');
+      if (bar) bar.classList.toggle('scrolled', window.scrollY > 24);
     }, { passive: true });
   </script>
 </body>
