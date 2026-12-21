@@ -3056,6 +3056,10 @@
     const topRated = [...visibleDb].sort((a, b) => getAverageRating(b) - getAverageRating(a) || b.timesMade - a.timesMade);
     const combined = [...featured];
     topRated.forEach(r => { if (!combined.some(x => x.id === r.id)) combined.push(r); });
+   for (let i = combined.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [combined[i], combined[j]] = [combined[j], combined[i]];
+    }
     heroPool = combined.slice(0, 4);
     if (heroIndex >= heroPool.length) heroIndex = 0;
     setTimeout(resetHeroTimer, 0);
