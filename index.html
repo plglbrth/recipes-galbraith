@@ -2684,7 +2684,8 @@
       FAMILY_MEMBERS.map(m => `<option value="${m}">${m}</option>`).join('');
     const btn = document.getElementById('switchProfileBtn');
    if (btn) btn.textContent = `Profile: ${currentViewer}`;
-  if (IS_READ_ONLY) {
+  const HAS_SHARED_RECIPE = Boolean(new URLSearchParams(window.location.search).get("recipe"));
+  if (IS_READ_ONLY || HAS_SHARED_RECIPE) {
       document.getElementById('profileGate').classList.add('hidden');
     }
     if (IS_READ_ONLY) {
@@ -2961,6 +2962,7 @@
         document.getElementById('loader').style.display = 'none';
         render();
         renderTagBar();
+        openSharedRecipeFromUrl();
       })
       .catch(() => {
         document.getElementById('loader').textContent = 'Error loading recipes.';
@@ -3623,6 +3625,7 @@ const moreLike = db
           <button class="btn ${nextUp.includes(r.id) ? 'active' : ''}" onclick="toggleNextUp('${r.id}'); renderDetailContent(db.find(x=>x.id==='${r.id}'))">${nextUp.includes(r.id) ? '✓ Shopping List' : '+ Shopping List'}</button>
           ${IS_READ_ONLY ? '' : `<button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>`}
           <button id="detailWakeBtn" class="btn ${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'active' : ''}" onclick="toggleWakeLock()">${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'Screen Awake' : 'Keep Awake'}</button>
+          <button id="share-btn-${r.id}" class="btn" onclick="copyRecipeShareLink('${r.id}')">Copy Link</button>
           ${IS_READ_ONLY ? '' : `<button class="btn" onclick="openEditModal('${r.id}')">Edit</button>`}
           ${IS_READ_ONLY ? '' : `<button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>`}
         </div>
@@ -3717,34 +3720,69 @@ const moreLike = db
     `;
   }
 
-function closeDetailModal() {
-  document.getElementById('detailModal').style.display = 'none';
-  currentDetailId = null;
-  const url = new URL(window.location.href);
-  if (url.searchParams.has('recipe')) {
-    url.searchParams.delete('recipe');
-    history.replaceState(null, '', url.toString());
+  function closeDetailModal() {
+    document.getElementById('detailModal').style.display = 'none';
+    currentDetailId = null;
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('recipe')) {
+      url.searchParams.delete('recipe');
+      history.replaceState(null, '', url.toString());
+    }
   }
-}
-  
-function shareRecipeLink(id) {
-  const url = new URL(window.location.href);
-  url.searchParams.set('recipe', String(id));
-  url.searchParams.set('share', '1');
-  navigator.clipboard?.writeText(url.toString()).catch(() => {});
-  return url.toString();
-}
 
-function openSharedRecipeFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const recipeId = params.get('recipe');
-  if (!recipeId) return;
-  const match = db.find(r => String(r.id) === String(recipeId));
-  if (match) {
-    openDetailModal(match.id);
+  function shareRecipeLink(id) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('recipe', String(id));
+    url.searchParams.set('share', '1');
+    return url.toString();
   }
-}
-  
+
+  function copyRecipeShareLink(id) {
+    const url = shareRecipeLink(id);
+    const btn = document.getElementById(`share-btn-${id}`);
+    const setLabel = text => {
+      if (!btn) return;
+      btn.textContent = text;
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url)
+        .then(() => setLabel('Copied'))
+        .catch(() => fallbackCopy(url, setLabel));
+    } else {
+      fallbackCopy(url, setLabel);
+    }
+  }
+
+  function fallbackCopy(text, setLabel) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      setLabel(ok ? 'Copied' : 'Copy failed');
+    } catch (e) {
+      setLabel('Copy failed');
+    }
+  }
+
+  function openSharedRecipeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const recipeId = params.get('recipe');
+    if (!recipeId) return;
+    const match = db.find(r => String(r.id) === String(recipeId));
+    if (match) {
+      openDetailModal(match.id);
+    }
+  }
+
   function rate(id, person, stars) {
     if (IS_READ_ONLY) return;
     if (person !== currentViewer) return;
