@@ -3717,11 +3717,34 @@ const moreLike = db
     `;
   }
 
-  function closeDetailModal() {
-    document.getElementById('detailModal').style.display = 'none';
-    currentDetailId = null;
+function closeDetailModal() {
+  document.getElementById('detailModal').style.display = 'none';
+  currentDetailId = null;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('recipe')) {
+    url.searchParams.delete('recipe');
+    history.replaceState(null, '', url.toString());
   }
+}
+  
+function shareRecipeLink(id) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('recipe', String(id));
+  url.searchParams.set('share', '1');
+  navigator.clipboard?.writeText(url.toString()).catch(() => {});
+  return url.toString();
+}
 
+function openSharedRecipeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const recipeId = params.get('recipe');
+  if (!recipeId) return;
+  const match = db.find(r => String(r.id) === String(recipeId));
+  if (match) {
+    openDetailModal(match.id);
+  }
+}
+  
   function rate(id, person, stars) {
     if (IS_READ_ONLY) return;
     if (person !== currentViewer) return;
