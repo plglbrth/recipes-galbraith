@@ -3281,6 +3281,16 @@
 
     // "Top 10 in the Family Today" ranked row
     const top10 = [...visibleDb]
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const now = Date.now();
+
+function recencyBonus(recipe) {
+  const ts = Date.parse(recipe.lastMade || '');
+  if (!Number.isFinite(ts)) return 0;
+  return (now - ts) <= SEVEN_DAYS_MS ? 2.5 : 0; // tweak weight to taste
+}
+
+const top10 = [...candidates].sort((a, b) => (score(b) + recencyBonus(b)) - (score(a) + recencyBonus(a))).slice(0, 10);
       .sort((a, b) => (getAverageRating(b) * 10 + b.timesMade) - (getAverageRating(a) * 10 + a.timesMade))
       .slice(0, 10);
     const top10RowHtml = top10.length >= 3 ? `
@@ -4256,5 +4266,93 @@ Recipe to convert:
       if (bar) bar.classList.toggle('scrolled', window.scrollY > 24);
     }, { passive: true });
   </script>
+  <script>
+(() => {
+  // 1. Keep profile label honest and persist selection across reloads
+  const viewer = localStorage.getItem('currentViewer');
+  const picked = localStorage.getItem('profilePicked') === '1';
+  const gate = document.getElementById('profileGate');
+  const profileBtn = document.querySelector('[data-profile-btn], #profileBtn');
+
+  if (profileBtn && viewer) {
+    profileBtn.textContent = `Profile: ${viewer}`;
+  }
+
+  if (gate && typeof IS_READ_ONLY !== 'undefined') {
+    if (IS_READ_ONLY || (picked && viewer)) {
+      gate.classList.add('hidden');
+    }
+  }
+
+  if (typeof window.selectProfile === 'function') {
+    const origSelectProfile = window.selectProfile;
+    window.selectProfile = function(name, ...rest) {
+      localStorage.setItem('currentViewer', name);
+      localStorage.setItem('profilePicked', '1');
+      const res = origSelectProfile.apply(this, [name, ...rest]);
+      if (profileBtn) profileBtn.textContent = `Profile: ${name}`;
+      return res;
+    };
+  }
+
+  window.openProfilePicker = function() {
+    localStorage.removeItem('profilePicked');
+    if (gate) gate.classList.remove('hidden');
+  };
+
+  // 2. Install button + iOS Safari hint inside #profileGate
+  if (!gate) return;
+  if (document.getElementById('install-promo')) return;
+
+  const promo = document.createElement('div');
+  promo.id = 'install-promo';
+  promo.style.cssText = 'margin-top:24px;text-align:center;';
+  promo.innerHTML = `
+    <button id="btn-install-app" type="button" style="display:none;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);color:#fff;font-size:0.9rem;cursor:pointer;">
+      Add this app to Home Screen
+    </button>
+    <p id="ios-install-hint" style="display:none;margin:10px auto 0;max-width:280px;font-size:0.82rem;color:rgba(255,255,255,0.7);line-height:1.4;">
+      On iPhone/iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+    </p>
+  `;
+  gate.appendChild(promo);
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  const ua = window.navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  const btn = document.getElementById('btn-install-app');
+  const iosHint = document.getElementById('ios-install-hint');
+
+  if (isIOS && isSafari) {
+    iosHint.style.display = 'block';
+    return;
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.style.display = 'inline-block';
+  });
+
+  btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (outcome === 'accepted') btn.style.display = 'none';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    btn.style.display = 'none';
+  });
+})();
+</script>
 </body>
 </html>
