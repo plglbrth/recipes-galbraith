@@ -3280,18 +3280,17 @@
     ` : '';
 
     // "Top 10 in the Family Today" ranked row
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const recencyBonus = r => {
+      const ts = Date.parse(r.lastMade || '');
+      return Number.isFinite(ts) && (now - ts) <= SEVEN_DAYS_MS ? 2.5 : 0;
+    };
     const top10 = [...visibleDb]
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-const now = Date.now();
-
-function recencyBonus(recipe) {
-  const ts = Date.parse(recipe.lastMade || '');
-  if (!Number.isFinite(ts)) return 0;
-  return (now - ts) <= SEVEN_DAYS_MS ? 2.5 : 0; // tweak weight to taste
-}
-
-const top10 = [...candidates].sort((a, b) => (score(b) + recencyBonus(b)) - (score(a) + recencyBonus(a))).slice(0, 10);
-      .sort((a, b) => (getAverageRating(b) * 10 + b.timesMade) - (getAverageRating(a) * 10 + a.timesMade))
+      .sort((a, b) =>
+        ((getAverageRating(b) * 10 + b.timesMade) + recencyBonus(b)) -
+        ((getAverageRating(a) * 10 + a.timesMade) + recencyBonus(a))
+      )
       .slice(0, 10);
     const top10RowHtml = top10.length >= 3 ? `
       <div class="carousel-section">
@@ -4272,7 +4271,7 @@ Recipe to convert:
   const viewer = localStorage.getItem('currentViewer');
   const picked = localStorage.getItem('profilePicked') === '1';
   const gate = document.getElementById('profileGate');
-  const profileBtn = document.querySelector('[data-profile-btn], #profileBtn');
+  const profileBtn = document.getElementById('switchProfileBtn');
 
   if (profileBtn && viewer) {
     profileBtn.textContent = `Profile: ${viewer}`;
