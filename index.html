@@ -3626,7 +3626,7 @@ const moreLike = db
           ${IS_READ_ONLY ? '' : `<button class="btn ${isSavedByUser(r.id, currentViewer) ? 'active' : ''}" onclick="toggleSaveRecipe('${r.id}')">${isSavedByUser(r.id, currentViewer) ? '✓ My List' : '+ My List'}</button>`}
           <button id="detailWakeBtn" class="btn ${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'active' : ''}" onclick="toggleWakeLock()">${(wakeLockEnabled && wakeLock && !wakeLock.released) ? 'Screen Awake' : 'Keep Awake'}</button>
           <button id="share-btn-${r.id}" class="btn" onclick="copyRecipeShareLink('${r.id}')">Copy Link</button>
-          ${IS_READ_ONLY ? '' : `<button class="btn" onclick="openEditModal('${r.id}')">Edit</button>`}
+          ${(!IS_READ_ONLY && String(r.owner || '').toLowerCase() === String(currentViewer || '').toLowerCase()) ? `<button class="btn" onclick="openEditModal('${r.id}')">Edit</button>` : ''}
           ${IS_READ_ONLY ? '' : `<button class="btn" onclick="toggleHideRecipe('${r.id}')">${isHiddenForUser(r.id) ? `Unhide for ${currentHideUser()}` : `Hide`}</button>`}
         </div>
       </div>
@@ -4314,6 +4314,7 @@ Recipe to convert:
   }
 
   initUI();
+  playSplash();
   fetchRecipes();
 </script>
   <button id="toTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" aria-label="Back to top">↑ Top</button>
